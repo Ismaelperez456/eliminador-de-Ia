@@ -326,7 +326,15 @@
 
         .mini-action-btn.audit-active { background: rgba(56, 189, 248, 0.2); border-color: var(--samsung-blue); color: #7dd3fc; }
 
-        .exif-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+        .telemetry-bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .exif-grid { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
 
         .exif-chip {
             font-family: 'JetBrains Mono', monospace;
@@ -339,6 +347,21 @@
         }
 
         .exif-chip.highlight { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.28); }
+
+        .hist-box {
+            background: rgba(9, 9, 13, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 3px 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        #histCanvas {
+            width: 84px;
+            height: 28px;
+            display: block;
+        }
 
         .audit-panel {
             display: none;
@@ -503,10 +526,7 @@
             color: #f59e0b;
         }
 
-        .inspect-tools {
-            display: flex;
-            gap: 6px;
-        }
+        .inspect-tools { display: flex; gap: 6px; }
 
         .inspect-btn {
             background: var(--bg-elevated);
@@ -654,6 +674,42 @@
             box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.45);
         }
 
+        .secondary-cta-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-copy-clip {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            color: #e2e8f0;
+            padding: 12px 14px;
+            border-radius: 13px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .btn-share {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border: none;
+            padding: 12px 14px;
+            border-radius: 13px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
         .btn-batch-zip {
             width: 100%;
             background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
@@ -662,22 +718,6 @@
             padding: 13px 20px;
             border-radius: 14px;
             font-weight: 700;
-            font-size: 0.9rem;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-share {
-            width: 100%;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: #ffffff;
-            border: none;
-            padding: 13px 20px;
-            border-radius: 14px;
-            font-weight: 600;
             font-size: 0.9rem;
             cursor: pointer;
             display: none;
@@ -713,7 +753,7 @@
 
     <div class="header">
         <h1>ProVisual Optical Studio</h1>
-        <p class="subtitle">Calibración 100% automática de resolución, óptica <strong style="color:#cbd5e1;">f/1.7</strong> y balance de blancos para <strong style="color:#cbd5e1;">SM-S948B</strong>.</p>
+        <p class="subtitle">Simulación de sensor <strong style="color:#cbd5e1;">ISOCELL RGGB</strong>, <strong style="color:#cbd5e1;">ICC sRGB</strong> y <strong style="color:#cbd5e1;">MakerNote</strong> Samsung.</p>
     </div>
 
     <label class="drop-zone" id="dropZone">
@@ -728,12 +768,12 @@
             </div>
         </div>
         <div class="drop-title">Cargar o pegar fotografía (Ctrl+V)</div>
-        <div class="drop-hint">Resolución, óptica f/1.7 y temperatura Kelvin 100% automáticos</div>
+        <div class="drop-hint">ISOCELL RGGB + PRNU · Perfil ICC sRGB · Óptica y Luz 100% Auto</div>
 
         <div class="spec-chips">
-            <span class="spec-chip">AUTO-RES</span>
-            <span class="spec-chip">AUTO-OPTICS f/1.7</span>
-            <span class="spec-chip">AUTO-AWB KELVIN</span>
+            <span class="spec-chip">BAYER RGGB + PRNU</span>
+            <span class="spec-chip">ICC sRGB PROFILE</span>
+            <span class="spec-chip">MAKERNOTE 0x927C</span>
             <span class="spec-chip">IFD1 + SUBSEC</span>
         </div>
         <input type="file" id="imageInput" accept="image/*" multiple>
@@ -742,8 +782,8 @@
     <div class="processing-overlay" id="processingOverlay">
         <div class="scan-beam"></div>
         <div class="spinner"></div>
-        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Calibrando óptica y luz ambiente...</div>
-        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Ajustando AWB Kelvin, caída f/1.7, sub-segundos y miniatura IFD1</div>
+        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Sintetizando lectura de sensor ISOCELL...</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Inyectando RGGB Bayer, perfil ICC sRGB, MakerNote y miniatura IFD1</div>
     </div>
 
     <div id="workspace">
@@ -759,20 +799,25 @@
             <div class="telemetry-top">
                 <div class="status-badge">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span id="fileMetaInfo">20261129_180700.jpg</span>
+                    <span id="fileMetaInfo">20261129_183700.jpg</span>
                 </div>
                 <div class="top-mini-btns">
                     <button class="mini-action-btn" id="toggleAuditBtn">Auditoría EXIF</button>
                     <button class="mini-action-btn" id="changePhotoBtn">+ Fotos</button>
                 </div>
             </div>
-            <div class="exif-grid">
-                <span class="exif-chip highlight">samsung SM-S948B</span>
-                <span class="exif-chip" id="exifLensTag">23mm · f/1.7</span>
-                <span class="exif-chip" id="exifIsoTag">ISO 160</span>
-                <span class="exif-chip" id="exifShutterTag">1/100s</span>
-                <span class="exif-chip" id="exifResTag">3000×4000</span>
-                <span class="exif-chip" id="exifAwbTag">AWB Auto</span>
+            <div class="telemetry-bottom-row">
+                <div class="exif-grid">
+                    <span class="exif-chip highlight">samsung SM-S948B</span>
+                    <span class="exif-chip" id="exifLensTag">23mm · f/1.7</span>
+                    <span class="exif-chip" id="exifIsoTag">ISO 160</span>
+                    <span class="exif-chip" id="exifShutterTag">1/100s</span>
+                    <span class="exif-chip" id="exifResTag">3000×4000</span>
+                    <span class="exif-chip" id="exifAwbTag">AWB Auto</span>
+                </div>
+                <div class="hist-box" title="Histograma RGB en tiempo real">
+                    <canvas id="histCanvas" width="84" height="28"></canvas>
+                </div>
             </div>
         </div>
 
@@ -932,7 +977,7 @@
 
             <div class="control-group">
                 <div class="control-header">
-                    <span>Ruido térmico CMOS (Natural)</span>
+                    <span>Ruido térmico CMOS + RGGB PRNU</span>
                     <span id="grainVal">7</span>
                 </div>
                 <input type="range" id="grainSlider" min="0" max="30" value="7">
@@ -960,20 +1005,26 @@
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span id="downloadBtnText">Descargar Foto S26 Ultra (Auto)</span>
             </button>
+            <div class="secondary-cta-row">
+                <button class="btn-copy-clip" id="copyClipBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span id="copyClipText">Copiar Imagen</span>
+                </button>
+                <button class="btn-share" id="shareBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    <span>Compartir / Galería</span>
+                </button>
+            </div>
             <button class="btn-batch-zip" id="downloadZipBtn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                 <span id="zipBtnText">Descargar Lote en ZIP</span>
-            </button>
-            <button class="btn-share" id="shareBtn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                Guardar en Galería / Compartir
             </button>
         </div>
     </div>
 
     <div class="footer-bar">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>100% Local · Óptica, Luz Kelvin y Resolución Automáticas · SM-S948B</span>
+        <span>100% Local · ISOCELL RGGB + ICC sRGB + MakerNote + IFD1 · SM-S948B</span>
     </div>
 </div>
 
@@ -1044,6 +1095,8 @@
     const exifShutterTag = document.getElementById('exifShutterTag');
     const exifResTag = document.getElementById('exifResTag');
     const exifAwbTag = document.getElementById('exifAwbTag');
+    const histCanvas = document.getElementById('histCanvas');
+    const histCtx = histCanvas.getContext('2d');
 
     const beforeImg = document.getElementById('beforeImg');
     const afterImg = document.getElementById('afterImg');
@@ -1077,6 +1130,8 @@
     const hdrVal = document.getElementById('hdrVal');
 
     const downloadBtn = document.getElementById('downloadBtn');
+    const copyClipBtn = document.getElementById('copyClipBtn');
+    const copyClipText = document.getElementById('copyClipText');
     const downloadZipBtn = document.getElementById('downloadZipBtn');
     const shareBtn = document.getElementById('shareBtn');
 
@@ -1167,8 +1222,37 @@
                 detected++;
             }
         }
-        if (detected === 0) findings.push('Sin miniatura IFD1 ni SubSecTime');
+        if (detected === 0) findings.push('Sin MakerNote Samsung ni ICC sRGB');
         return findings;
+    }
+
+    function buildApp2IccSegment() {
+        const encoder = new TextEncoder();
+        const headerId = encoder.encode('ICC_PROFILE\0');
+        const iccBody = new Uint8Array(128);
+        const dv = new DataView(iccBody.buffer);
+        dv.setUint32(0, 128);
+        iccBody.set(encoder.encode('SEC '), 4);
+        dv.setUint32(8, 0x02100000);
+        iccBody.set(encoder.encode('mntr'), 12);
+        iccBody.set(encoder.encode('RGB '), 16);
+        iccBody.set(encoder.encode('XYZ '), 20);
+        iccBody.set(encoder.encode('acsp'), 36);
+        iccBody.set(encoder.encode('SEC '), 40);
+        iccBody.set(encoder.encode('sRGB IEC61966-2.1'), 80);
+
+        const payloadLen = headerId.length + 2 + iccBody.length;
+        const segmentLen = payloadLen + 2;
+        const seg = new Uint8Array(2 + segmentLen);
+        seg[0] = 0xFF;
+        seg[1] = 0xE2;
+        seg[2] = (segmentLen >> 8) & 0xFF;
+        seg[3] = segmentLen & 0xFF;
+        seg.set(headerId, 4);
+        seg[4 + headerId.length] = 1;
+        seg[4 + headerId.length + 1] = 1;
+        seg.set(iccBody, 4 + headerId.length + 2);
+        return seg;
     }
 
     function createExifThumbnailBytes(sourceCanvas) {
@@ -1198,6 +1282,13 @@
         const exifDate = `${captureDate.getFullYear()}:${pad(captureDate.getMonth()+1)}:${pad(captureDate.getDate())} ${pad(captureDate.getHours())}:${pad(captureDate.getMinutes())}:${pad(captureDate.getSeconds())}`;
         const subSecStr = String(Math.floor(100 + Math.random() * 899));
         const uniqueIdHex = Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase();
+
+        const makerNoteBytes = [
+            0x53, 0x41, 0x4D, 0x53, 0x55, 0x4E, 0x47, 0x00,
+            0x01, 0x00, 0x00, 0x02, 0x00, 0x01, 0x00, 0x04,
+            0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+        ];
 
         const lensCfg = lenses[currentLensKey];
         const gpsCfg = gpsLocations[gpsPresetSelect.value];
@@ -1270,6 +1361,13 @@
             targetList.push({ tag, type: 5, count: 1, valueOrOffset: offset, isOffset: true });
         }
 
+        function addSRational(targetList, tag, num, den) {
+            const offset = dataArea.length;
+            dataArea.push((num >>> 24) & 0xFF, (num >>> 16) & 0xFF, (num >>> 8) & 0xFF, num & 0xFF);
+            dataArea.push((den >>> 24) & 0xFF, (den >>> 16) & 0xFF, (den >>> 8) & 0xFF, den & 0xFF);
+            targetList.push({ tag, type: 10, count: 1, valueOrOffset: offset, isOffset: true });
+        }
+
         function addGpsDMS(targetList, tag, decimalDeg) {
             const abs = Math.abs(decimalDeg);
             const deg = Math.floor(abs);
@@ -1310,16 +1408,21 @@
         addAscii(exifIfdEntries, 0x9011, '-03:00');
         addRational(exifIfdEntries, 0x9201, Math.round(Math.log2(shutterDenom) * 100), 100);
         addRational(exifIfdEntries, 0x9202, Math.round(2 * Math.log2(lensCfg.fNum / 10) * 100), 100);
+        addSRational(exifIfdEntries, 0x9204, 0, 10);
         addRational(exifIfdEntries, 0x9205, lensCfg.fNum, 10);
         addShort(exifIfdEntries, 0x9207, 2);
         addShort(exifIfdEntries, 0x9209, 0);
         addRational(exifIfdEntries, 0x920A, lensCfg.focalRealNum, 100);
+        addUndefined(exifIfdEntries, 0x927C, makerNoteBytes);
         addAscii(exifIfdEntries, 0x9290, subSecStr);
         addAscii(exifIfdEntries, 0x9291, subSecStr);
         addAscii(exifIfdEntries, 0x9292, subSecStr);
+        addUndefined(exifIfdEntries, 0xA000, [0x30, 0x31, 0x30, 0x30]);
         addShort(exifIfdEntries, 0xA001, 1);
         addLong(exifIfdEntries, 0xA002, width);
         addLong(exifIfdEntries, 0xA003, height);
+        addShort(exifIfdEntries, 0xA217, 2);
+        addShort(exifIfdEntries, 0xA401, 0);
         addShort(exifIfdEntries, 0xA402, 0);
         addShort(exifIfdEntries, 0xA403, 0);
         addRational(exifIfdEntries, 0xA404, 100, 100);
@@ -1396,6 +1499,8 @@
         app1Segment[3] = app1Length & 0xFF;
         app1Segment.set(bytes, 4);
 
+        const app2IccSegment = buildApp2IccSegment();
+
         let bodyStart = 2;
         if (view.getUint16(2) === 0xFFE0) {
             const app0Len = view.getUint16(4);
@@ -1403,13 +1508,61 @@
         }
 
         const restOfJpeg = new Uint8Array(jpegArrayBuffer, bodyStart);
-        const finalBuffer = new Uint8Array(2 + app1Segment.length + restOfJpeg.length);
+        const finalBuffer = new Uint8Array(2 + app1Segment.length + app2IccSegment.length + restOfJpeg.length);
         finalBuffer[0] = 0xFF;
         finalBuffer[1] = 0xD8;
         finalBuffer.set(app1Segment, 2);
-        finalBuffer.set(restOfJpeg, 2 + app1Segment.length);
+        finalBuffer.set(app2IccSegment, 2 + app1Segment.length);
+        finalBuffer.set(restOfJpeg, 2 + app1Segment.length + app2IccSegment.length);
 
         return finalBuffer.buffer;
+    }
+
+    function drawHistogram(imageData) {
+        const d = imageData.data;
+        const rHist = new Uint32Array(64);
+        const gHist = new Uint32Array(64);
+        const bHist = new Uint32Array(64);
+
+        for (let i = 0; i < d.length; i += 16) {
+            rHist[d[i] >> 2]++;
+            gHist[d[i + 1] >> 2]++;
+            bHist[d[i + 2] >> 2]++;
+        }
+
+        let maxVal = 1;
+        for (let i = 1; i < 63; i++) {
+            if (rHist[i] > maxVal) maxVal = rHist[i];
+            if (gHist[i] > maxVal) maxVal = gHist[i];
+            if (bHist[i] > maxVal) maxVal = bHist[i];
+        }
+
+        const cw = histCanvas.width;
+        const ch = histCanvas.height;
+        histCtx.clearRect(0, 0, cw, ch);
+        histCtx.globalCompositeOperation = 'lighter';
+
+        const channels = [
+            { arr: rHist, color: 'rgba(248, 113, 113, 0.7)' },
+            { arr: gHist, color: 'rgba(52, 211, 153, 0.7)' },
+            { arr: bHist, color: 'rgba(56, 189, 248, 0.7)' }
+        ];
+
+        for (const chObj of channels) {
+            histCtx.fillStyle = chObj.color;
+            histCtx.beginPath();
+            histCtx.moveTo(0, ch);
+            for (let i = 0; i < 64; i++) {
+                const x = (i / 63) * cw;
+                const norm = Math.min(1, chObj.arr[i] / maxVal);
+                const y = ch - norm * (ch - 3);
+                histCtx.lineTo(x, y);
+            }
+            histCtx.lineTo(cw, ch);
+            histCtx.closePath();
+            histCtx.fill();
+        }
+        histCtx.globalCompositeOperation = 'source-over';
     }
 
     function createZipBlob(filesArray) {
@@ -1550,8 +1703,8 @@
         workspace.style.display = 'none';
         processingOverlay.style.display = 'block';
         processingTitle.textContent = files.length > 1
-            ? `Calibrando lote de ${files.length} fotos en S26 Ultra...`
-            : 'Calibrando óptica y luz ambiente...';
+            ? `Sintetizando lote de ${files.length} fotos en S26 Ultra...`
+            : 'Sintetizando lectura de sensor ISOCELL...';
 
         setNowDateTimeInput();
         const baseDate = getSelectedDateObject();
@@ -1577,7 +1730,8 @@
                 dataUrl,
                 auditLogs,
                 outputBlob: null,
-                fileName: formatSamsungFileName(baseDate, i)
+                fileName: formatSamsungFileName(baseDate, i),
+                sensorSeed: Math.random() * 100
             });
         }
 
@@ -1627,7 +1781,6 @@
         await processSingleItem(item, true);
     }
 
-    // Analizador automático de luminancia y temperatura de color (AWB Kelvin) de la escena
     function analyzeSceneOpticsAndLight(img) {
         const sampleCanvas = document.createElement('canvas');
         sampleCanvas.width = 64;
@@ -1649,12 +1802,11 @@
         const avgB = sumB / pixels;
         const warmthDiff = (avgR - avgB) / 255;
 
-        // Balance de blancos automático: neutraliza dominantes frías o excesivamente cálidas
         let autoTemp = 0;
         if (warmthDiff < -0.02) {
-            autoTemp = 3; // Escena ligeramente fría -> calidez natural S26 Ultra
+            autoTemp = 3;
         } else if (warmthDiff > 0.14) {
-            autoTemp = -2; // Escena muy amarilla -> neutraliza suavemente
+            autoTemp = -2;
         } else {
             autoTemp = 1;
         }
@@ -1747,9 +1899,13 @@
             const halfW = w * 0.5;
             const halfH = h * 0.5;
             const maxDist = Math.hypot(halfW, halfH);
+            const seed = item.sensorSeed || 17.3;
 
             for (let y = 1; y < h - 1; y++) {
+                const yEven = (y & 1) === 0;
+                const rowPrnu = Math.sin(y * 12.9898 + seed) * 0.25;
                 for (let x = 1; x < w - 1; x++) {
+                    const xEven = (x & 1) === 0;
                     const idx = (y * w + x) * 4;
                     const dx = x - halfW;
                     const dy = y - halfH;
@@ -1797,6 +1953,14 @@
                     const vignette = 1 - radialFactor * lensCfg.vignette;
                     const rgbOut = [0, 0, 0];
 
+                    const colPrnu = Math.cos(x * 78.233 + seed) * 0.25;
+                    const prnuPixel = (rowPrnu + colPrnu) * (grain / 12);
+
+                    const bayerGainR = (yEven && xEven) ? 0.35 : -0.15;
+                    const bayerGainG = (yEven !== xEven) ? 0.22 : -0.12;
+                    const bayerGainB = (!yEven && !xEven) ? 0.38 : -0.16;
+                    const bayerOffsets = [bayerGainR + prnuPixel, bayerGainG + prnuPixel, bayerGainB + prnuPixel];
+
                     for (let k = 0; k < 3; k++) {
                         const { srcIdx, c } = channels[k];
                         let val = copy[srcIdx + c];
@@ -1820,8 +1984,8 @@
                         const kelvinBias = c === 0 ? tempShift * 0.65 : (c === 2 ? -tempShift * 0.65 : tempShift * 0.1);
                         const channelNoiseBoost = c === 2 ? 1.2 : (c === 0 ? 1.05 : 0.85);
                         const noise = grain > 0
-                            ? (Math.random() - 0.5) * grain * 1.35 * shadowWeight * channelNoiseBoost
-                            : 0;
+                            ? (Math.random() - 0.5) * grain * 1.35 * shadowWeight * channelNoiseBoost + bayerOffsets[c]
+                            : bayerOffsets[c];
 
                         rgbOut[k] = (val + toneShift + skinPoreDelta + kelvinBias) * vignette + noise;
                     }
@@ -1836,6 +2000,7 @@
             }
 
             ctx.putImageData(imageData, 0, 0);
+            if (updateUI) drawHistogram(imageData);
 
             canvas.toBlob(async function(rawBlob) {
                 const rawBuffer = await rawBlob.arrayBuffer();
@@ -1891,17 +2056,12 @@
 
                     auditAfterList.innerHTML = `
                         <li>✓ Make/Model: samsung SM-S948B</li>
-                        <li>✓ IFD1 Thumb: ${thumbData.w}×${thumbData.h} incrustada</li>
-                        <li>✓ SubSecTime + ImageUniqueID</li>
-                        <li>✓ Óptica: ${lensCfg.label} (${autoSceneName})</li>
-                        <li>✓ Salida: ${w}×${h} (${resLabel})</li>
+                        <li>✓ MakerNote Samsung (0x927C)</li>
+                        <li>✓ Perfil Color: ICC sRGB (APP2)</li>
+                        <li>✓ IFD1 Thumb (${thumbData.w}×${thumbData.h}) + SubSec</li>
+                        <li>✓ Sensor: RGGB Bayer + PRNU</li>
                         <li>✓ C2PA / IA: 0 rastros</li>
                     `;
-
-                    const testFile = new File([finalBlob], item.fileName, { type: 'image/jpeg' });
-                    if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
-                        shareBtn.style.display = 'flex';
-                    }
                 }
 
                 resolve(finalBlob);
@@ -2038,6 +2198,19 @@
         setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
     });
 
+    copyClipBtn.addEventListener('click', async function() {
+        try {
+            const pngBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+            const old = copyClipText.textContent;
+            copyClipText.textContent = '✓ Copiada';
+            setTimeout(() => { copyClipText.textContent = old; }, 1600);
+        } catch (err) {
+            copyClipText.textContent = 'No soportado';
+            setTimeout(() => { copyClipText.textContent = 'Copiar Imagen'; }, 1600);
+        }
+    });
+
     downloadZipBtn.addEventListener('click', async function() {
         if (batchItems.length <= 1) return;
         const originalText = zipBtnText.textContent;
@@ -2071,7 +2244,11 @@
         if (!item || !item.outputBlob) return;
         const file = new File([item.outputBlob], item.fileName, { type: 'image/jpeg' });
         try {
-            await navigator.share({ files: [file], title: item.fileName });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: item.fileName });
+            } else {
+                downloadBtn.click();
+            }
         } catch (err) {
             if (err.name !== 'AbortError') console.error(err);
         }
