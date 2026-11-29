@@ -753,7 +753,7 @@
 
     <div class="header">
         <h1>ProVisual Optical Studio</h1>
-        <p class="subtitle">Simulación de sensor <strong style="color:#cbd5e1;">ISOCELL RGGB</strong>, <strong style="color:#cbd5e1;">ICC sRGB</strong> y <strong style="color:#cbd5e1;">MakerNote</strong> Samsung.</p>
+        <p class="subtitle">Reconstrucción de <strong style="color:#cbd5e1;">micro-textura orgánica</strong>, sensor <strong style="color:#cbd5e1;">ISOCELL RGGB</strong> y metadatos <strong style="color:#cbd5e1;">EXIF JEITA</strong>.</p>
     </div>
 
     <label class="drop-zone" id="dropZone">
@@ -768,13 +768,13 @@
             </div>
         </div>
         <div class="drop-title">Cargar o pegar fotografía (Ctrl+V)</div>
-        <div class="drop-hint">ISOCELL RGGB + PRNU · Perfil ICC sRGB · Óptica y Luz 100% Auto</div>
+        <div class="drop-hint">Micro-Textura Anti-Suavizado · Proporción 9:16 / 3:4 · EXIF Verificado</div>
 
         <div class="spec-chips">
-            <span class="spec-chip">BAYER RGGB + PRNU</span>
-            <span class="spec-chip">ICC sRGB PROFILE</span>
-            <span class="spec-chip">MAKERNOTE 0x927C</span>
-            <span class="spec-chip">IFD1 + SUBSEC</span>
+            <span class="spec-chip">MICRO-TEXTURA HF</span>
+            <span class="spec-chip">EXIF JEITA VÁLIDO</span>
+            <span class="spec-chip">9:16 / 3:4 NATIVO</span>
+            <span class="spec-chip">MAKERNOTE + IFD1</span>
         </div>
         <input type="file" id="imageInput" accept="image/*" multiple>
     </label>
@@ -782,8 +782,8 @@
     <div class="processing-overlay" id="processingOverlay">
         <div class="scan-beam"></div>
         <div class="spinner"></div>
-        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Sintetizando lectura de sensor ISOCELL...</div>
-        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Inyectando RGGB Bayer, perfil ICC sRGB, MakerNote y miniatura IFD1</div>
+        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Reconstruyendo micro-textura y lectura ISOCELL...</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Rompiendo uniformidad sintética en piel, tejidos y bordes</div>
     </div>
 
     <div id="workspace">
@@ -799,7 +799,7 @@
             <div class="telemetry-top">
                 <div class="status-badge">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span id="fileMetaInfo">20261129_183700.jpg</span>
+                    <span id="fileMetaInfo">20261129_185900.jpg</span>
                 </div>
                 <div class="top-mini-btns">
                     <button class="mini-action-btn" id="toggleAuditBtn">Auditoría EXIF</button>
@@ -812,7 +812,7 @@
                     <span class="exif-chip" id="exifLensTag">23mm · f/1.7</span>
                     <span class="exif-chip" id="exifIsoTag">ISO 160</span>
                     <span class="exif-chip" id="exifShutterTag">1/100s</span>
-                    <span class="exif-chip" id="exifResTag">3000×4000</span>
+                    <span class="exif-chip" id="exifResTag">2160×3840</span>
                     <span class="exif-chip" id="exifAwbTag">AWB Auto</span>
                 </div>
                 <div class="hist-box" title="Histograma RGB en tiempo real">
@@ -824,7 +824,7 @@
         <div class="audit-panel" id="auditPanel">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong style="color:#7dd3fc; font-size:0.78rem;">AUDITORÍA FORENSE DE METADATOS</strong>
-                <span style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:#64748b;">Escaneo Binario</span>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:#64748b;">Verificación Binaria</span>
             </div>
             <div class="audit-grid">
                 <div class="audit-col">
@@ -845,7 +845,7 @@
             </div>
             <div class="grid-overlay"></div>
             <span class="vf-badge vf-before">ORIGINAL</span>
-            <span class="vf-badge vf-after" id="afterBadge">S26 ULTRA · AUTO</span>
+            <span class="vf-badge vf-after" id="afterBadge">S26 ULTRA · 9:16</span>
             <div class="compare-slider-line" id="sliderLine">
                 <div class="compare-handle">⇄</div>
             </div>
@@ -866,25 +866,25 @@
 
         <div class="control-section">
             <div class="section-header-row">
-                <span class="section-label">Resolución y Escala</span>
-                <span class="section-hint" id="resDecisionHint">Detección automática activa</span>
+                <span class="section-label">Proporción y Resolución Samsung</span>
+                <span class="section-hint" id="resDecisionHint">Ajuste nativo automático</span>
             </div>
             <div class="selector-grid-4">
                 <button class="pro-btn res-btn active" data-res="auto">
-                    <span>Auto</span>
-                    <small id="autoResTag">Inteligente</small>
+                    <span>Auto Nativo</span>
+                    <small id="autoResTag">9:16 / 3:4</small>
+                </button>
+                <button class="pro-btn res-btn" data-res="ratio916">
+                    <span>9:16 UHD</span>
+                    <small>2160×3840</small>
+                </button>
+                <button class="pro-btn res-btn" data-res="ratio34">
+                    <span>3:4 12MP</span>
+                    <small>3000×4000</small>
                 </button>
                 <button class="pro-btn res-btn" data-res="original">
-                    <span>Original</span>
+                    <span>Sin Recorte</span>
                     <small id="origResTag">1:1</small>
-                </button>
-                <button class="pro-btn res-btn" data-res="fhd">
-                    <span>Full HD</span>
-                    <small>1920px</small>
-                </button>
-                <button class="pro-btn res-btn" data-res="4k">
-                    <span>4K UHD</span>
-                    <small>3840px</small>
                 </button>
             </div>
         </div>
@@ -969,34 +969,34 @@
 
             <div class="control-group">
                 <div class="control-header">
-                    <span>Micro-poros de piel</span>
-                    <span id="skinVal">12%</span>
+                    <span>Micro-textura orgánica (Piel, vello y tela)</span>
+                    <span id="skinVal">26%</span>
                 </div>
-                <input type="range" id="skinSlider" min="0" max="60" value="12">
+                <input type="range" id="skinSlider" min="0" max="60" value="26">
             </div>
 
             <div class="control-group">
                 <div class="control-header">
                     <span>Ruido térmico CMOS + RGGB PRNU</span>
-                    <span id="grainVal">7</span>
+                    <span id="grainVal">11</span>
                 </div>
-                <input type="range" id="grainSlider" min="0" max="30" value="7">
+                <input type="range" id="grainSlider" min="0" max="30" value="11">
             </div>
 
             <div class="control-group">
                 <div class="control-header">
-                    <span>Nitidez óptica (0% = Sin halos)</span>
-                    <span id="sharpVal">4%</span>
+                    <span>Acutancia fina ISP (Sin halos)</span>
+                    <span id="sharpVal">15%</span>
                 </div>
-                <input type="range" id="sharpSlider" min="0" max="60" value="4">
+                <input type="range" id="sharpSlider" min="0" max="60" value="15">
             </div>
 
             <div class="control-group">
                 <div class="control-header">
                     <span>Curva HDR (0% = Tono original)</span>
-                    <span id="hdrVal">3%</span>
+                    <span id="hdrVal">4%</span>
                 </div>
-                <input type="range" id="hdrSlider" min="0" max="40" value="3">
+                <input type="range" id="hdrSlider" min="0" max="40" value="4">
             </div>
         </div>
 
@@ -1024,7 +1024,7 @@
 
     <div class="footer-bar">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>100% Local · ISOCELL RGGB + ICC sRGB + MakerNote + IFD1 · SM-S948B</span>
+        <span>100% Local · Micro-Textura Orgánica + EXIF JEITA Verificado · SM-S948B</span>
     </div>
 </div>
 
@@ -1159,10 +1159,10 @@
     };
 
     const presets = {
-        direct:   { dof: 18, temp: 0, skin: 12, grain: 7,  sharp: 4,  hdr: 3,  iso: 160, shutterDenom: 100, isAuto: true  },
-        dia:      { dof: 14, temp: 2, skin: 8,  grain: 5,  sharp: 6,  hdr: 6,  iso: 50,  shutterDenom: 1000, isAuto: false },
-        espejo:   { dof: 20, temp: 3, skin: 14, grain: 8,  sharp: 3,  hdr: 2,  iso: 200, shutterDenom: 80,  isAuto: false },
-        interior: { dof: 24, temp: 4, skin: 16, grain: 14, sharp: 5,  hdr: 5,  iso: 640, shutterDenom: 40,  isAuto: false }
+        direct:   { dof: 18, temp: 0, skin: 26, grain: 11, sharp: 15, hdr: 4, iso: 160, shutterDenom: 100,  isAuto: true  },
+        dia:      { dof: 14, temp: 2, skin: 20, grain: 8,  sharp: 16, hdr: 6, iso: 50,  shutterDenom: 1000, isAuto: false },
+        espejo:   { dof: 20, temp: 3, skin: 28, grain: 12, sharp: 14, hdr: 3, iso: 200, shutterDenom: 80,   isAuto: false },
+        interior: { dof: 24, temp: 4, skin: 32, grain: 17, sharp: 15, hdr: 5, iso: 640, shutterDenom: 40,   isAuto: false }
     };
 
     let batchItems = [];
@@ -1222,7 +1222,7 @@
                 detected++;
             }
         }
-        if (detected === 0) findings.push('Sin MakerNote Samsung ni ICC sRGB');
+        if (detected === 0) findings.push('Sin MakerNote Samsung ni EXIF');
         return findings;
     }
 
@@ -1292,19 +1292,7 @@
 
         const lensCfg = lenses[currentLensKey];
         const gpsCfg = gpsLocations[gpsPresetSelect.value];
-
         const encoder = new TextEncoder();
-        const bytes = [];
-        const pushU16 = v => { bytes.push((v >> 8) & 0xFF, v & 0xFF); };
-        const pushU32 = v => { bytes.push((v >>> 24) & 0xFF, (v >>> 16) & 0xFF, (v >>> 8) & 0xFF, v & 0xFF); };
-        const pushStr = s => {
-            const arr = encoder.encode(s + '\0');
-            for (let b of arr) bytes.push(b);
-        };
-
-        pushStr('Exif\0');
-        bytes.push(0x4D, 0x4D, 0x00, 0x2A);
-        pushU32(8);
 
         const ifd0Entries = [];
         const exifIfdEntries = [];
@@ -1312,17 +1300,22 @@
         const ifd1Entries = [];
         const dataArea = [];
 
+        function pushDataBytes(uint8Arr) {
+            const offset = dataArea.length;
+            for (let i = 0; i < uint8Arr.length; i++) dataArea.push(uint8Arr[i]);
+            if (dataArea.length % 2 !== 0) dataArea.push(0);
+            return offset;
+        }
+
         function addAscii(targetList, tag, str) {
             const encoded = encoder.encode(str + '\0');
             if (encoded.length <= 4) {
                 const padded = new Uint8Array(4);
                 padded.set(encoded);
-                const val = (padded[0] << 24) | (padded[1] << 16) | (padded[2] << 8) | padded[3];
-                targetList.push({ tag, type: 2, count: encoded.length, valueOrOffset: val >>> 0, isOffset: false });
+                const val = ((padded[0] << 24) | (padded[1] << 16) | (padded[2] << 8) | padded[3]) >>> 0;
+                targetList.push({ tag, type: 2, count: encoded.length, valueOrOffset: val, isOffset: false });
             } else {
-                const offset = dataArea.length;
-                for (let b of encoded) dataArea.push(b);
-                if (dataArea.length % 2 !== 0) dataArea.push(0);
+                const offset = pushDataBytes(encoded);
                 targetList.push({ tag, type: 2, count: encoded.length, valueOrOffset: offset, isOffset: true });
             }
         }
@@ -1333,21 +1326,20 @@
         }
 
         function addUndefined(targetList, tag, arrBytes) {
-            if (arrBytes.length <= 4) {
+            const u8 = new Uint8Array(arrBytes);
+            if (u8.length <= 4) {
                 const padded = new Uint8Array(4);
-                padded.set(arrBytes);
-                const val = (padded[0] << 24) | (padded[1] << 16) | (padded[2] << 8) | padded[3];
-                targetList.push({ tag, type: 7, count: arrBytes.length, valueOrOffset: val >>> 0, isOffset: false });
+                padded.set(u8);
+                const val = ((padded[0] << 24) | (padded[1] << 16) | (padded[2] << 8) | padded[3]) >>> 0;
+                targetList.push({ tag, type: 7, count: u8.length, valueOrOffset: val, isOffset: false });
             } else {
-                const offset = dataArea.length;
-                for (let b of arrBytes) dataArea.push(b);
-                if (dataArea.length % 2 !== 0) dataArea.push(0);
-                targetList.push({ tag, type: 7, count: arrBytes.length, valueOrOffset: offset, isOffset: true });
+                const offset = pushDataBytes(u8);
+                targetList.push({ tag, type: 7, count: u8.length, valueOrOffset: offset, isOffset: true });
             }
         }
 
         function addShort(targetList, tag, val) {
-            targetList.push({ tag, type: 3, count: 1, valueOrOffset: (val << 16) >>> 0, isOffset: false });
+            targetList.push({ tag, type: 3, count: 1, valueOrOffset: ((val & 0xFFFF) << 16) >>> 0, isOffset: false });
         }
 
         function addLong(targetList, tag, val) {
@@ -1355,16 +1347,20 @@
         }
 
         function addRational(targetList, tag, num, den) {
-            const offset = dataArea.length;
-            dataArea.push((num >>> 24) & 0xFF, (num >>> 16) & 0xFF, (num >>> 8) & 0xFF, num & 0xFF);
-            dataArea.push((den >>> 24) & 0xFF, (den >>> 16) & 0xFF, (den >>> 8) & 0xFF, den & 0xFF);
+            const buf = new Uint8Array(8);
+            const dv = new DataView(buf.buffer);
+            dv.setUint32(0, num >>> 0, false);
+            dv.setUint32(4, den >>> 0, false);
+            const offset = pushDataBytes(buf);
             targetList.push({ tag, type: 5, count: 1, valueOrOffset: offset, isOffset: true });
         }
 
         function addSRational(targetList, tag, num, den) {
-            const offset = dataArea.length;
-            dataArea.push((num >>> 24) & 0xFF, (num >>> 16) & 0xFF, (num >>> 8) & 0xFF, num & 0xFF);
-            dataArea.push((den >>> 24) & 0xFF, (den >>> 16) & 0xFF, (den >>> 8) & 0xFF, den & 0xFF);
+            const buf = new Uint8Array(8);
+            const dv = new DataView(buf.buffer);
+            dv.setInt32(0, num | 0, false);
+            dv.setInt32(4, den | 0, false);
+            const offset = pushDataBytes(buf);
             targetList.push({ tag, type: 10, count: 1, valueOrOffset: offset, isOffset: true });
         }
 
@@ -1374,14 +1370,15 @@
             const minFloat = (abs - deg) * 60;
             const min = Math.floor(minFloat);
             const secScaled = Math.round((minFloat - min) * 60 * 10000);
-            const offset = dataArea.length;
-            const pushRat = (n, d) => {
-                dataArea.push((n >>> 24) & 0xFF, (n >>> 16) & 0xFF, (n >>> 8) & 0xFF, n & 0xFF);
-                dataArea.push((d >>> 24) & 0xFF, (d >>> 16) & 0xFF, (d >>> 8) & 0xFF, d & 0xFF);
-            };
-            pushRat(deg, 1);
-            pushRat(min, 1);
-            pushRat(secScaled, 10000);
+            const buf = new Uint8Array(24);
+            const dv = new DataView(buf.buffer);
+            dv.setUint32(0, deg >>> 0, false);
+            dv.setUint32(4, 1, false);
+            dv.setUint32(8, min >>> 0, false);
+            dv.setUint32(12, 1, false);
+            dv.setUint32(16, secScaled >>> 0, false);
+            dv.setUint32(20, 10000, false);
+            const offset = pushDataBytes(buf);
             targetList.push({ tag, type: 5, count: 3, valueOrOffset: offset, isOffset: true });
         }
 
@@ -1467,37 +1464,53 @@
 
         for (let entry of ifd0Entries) {
             if (entry.tag === 0x8769) entry.valueOrOffset = exifIfdOffset;
-            if (entry.tag === 0x8825) entry.valueOrOffset = gpsIfdOffset;
+            if (entry.tag === 0x8825 && gpsCfg) entry.valueOrOffset = gpsIfdOffset;
         }
         for (let entry of ifd1Entries) {
             if (entry.tag === 0x0201) entry.valueOrOffset = thumbOffset;
         }
 
-        function writeIfd(entries, nextIfdOffset = 0) {
-            pushU16(entries.length);
+        const tiffTotalLen = thumbOffset + thumbData.bytes.length;
+        const tiffBuf = new Uint8Array(tiffTotalLen);
+        const tiffView = new DataView(tiffBuf.buffer);
+
+        tiffBuf[0] = 0x4D;
+        tiffBuf[1] = 0x4D;
+        tiffView.setUint16(2, 0x002A, false);
+        tiffView.setUint32(4, ifd0Offset, false);
+
+        function writeIfdAt(offset, entries, nextIfdOffset) {
+            tiffView.setUint16(offset, entries.length, false);
+            let pos = offset + 2;
             for (let e of entries) {
-                pushU16(e.tag);
-                pushU16(e.type);
-                pushU32(e.count);
-                pushU32(e.isOffset ? (dataAreaOffset + e.valueOrOffset) : e.valueOrOffset);
+                tiffView.setUint16(pos, e.tag, false);
+                tiffView.setUint16(pos + 2, e.type, false);
+                tiffView.setUint32(pos + 4, e.count, false);
+                const finalVal = e.isOffset ? (dataAreaOffset + e.valueOrOffset) : e.valueOrOffset;
+                tiffView.setUint32(pos + 8, finalVal >>> 0, false);
+                pos += 12;
             }
-            pushU32(nextIfdOffset);
+            tiffView.setUint32(pos, nextIfdOffset >>> 0, false);
         }
 
-        writeIfd(ifd0Entries, ifd1Offset);
-        writeIfd(exifIfdEntries, 0);
-        if (gpsCfg) writeIfd(gpsIfdEntries, 0);
-        writeIfd(ifd1Entries, 0);
-        for (let b of dataArea) bytes.push(b);
-        for (let b of thumbData.bytes) bytes.push(b);
+        writeIfdAt(ifd0Offset, ifd0Entries, ifd1Offset);
+        writeIfdAt(exifIfdOffset, exifIfdEntries, 0);
+        if (gpsCfg) writeIfdAt(gpsIfdOffset, gpsIfdEntries, 0);
+        writeIfdAt(ifd1Offset, ifd1Entries, 0);
 
-        const app1Length = bytes.length + 2;
-        const app1Segment = new Uint8Array(2 + app1Length);
+        tiffBuf.set(dataArea, dataAreaOffset);
+        tiffBuf.set(thumbData.bytes, thumbOffset);
+
+        const exifHeader = new Uint8Array([0x45, 0x78, 0x69, 0x66, 0x00, 0x00]);
+        const app1PayloadLen = exifHeader.length + tiffBuf.length;
+        const app1SegmentLen = app1PayloadLen + 2;
+        const app1Segment = new Uint8Array(2 + app1SegmentLen);
         app1Segment[0] = 0xFF;
         app1Segment[1] = 0xE1;
-        app1Segment[2] = (app1Length >> 8) & 0xFF;
-        app1Segment[3] = app1Length & 0xFF;
-        app1Segment.set(bytes, 4);
+        app1Segment[2] = (app1SegmentLen >> 8) & 0xFF;
+        app1Segment[3] = app1SegmentLen & 0xFF;
+        app1Segment.set(exifHeader, 4);
+        app1Segment.set(tiffBuf, 4 + exifHeader.length);
 
         const app2IccSegment = buildApp2IccSegment();
 
@@ -1676,26 +1689,59 @@
     });
 
     function getTargetDimensions(origW, origH, mode) {
-        const maxSide = Math.max(origW, origH);
+        const isLandscape = origW > origH;
+        const ratio = origW / origH;
 
         if (mode === 'auto') {
-            if (maxSide < 1920) {
-                const scale = 1920 / maxSide;
-                return { w: Math.round(origW * scale), h: Math.round(origH * scale), label: 'FHD Auto' };
-            } else if (maxSide < 3000) {
-                return { w: origW, h: origH, label: '1:1 Auto' };
+            if (isLandscape) {
+                return ratio > 1.55
+                    ? { w: 3840, h: 2160, label: '16:9 4K', cropNative: true }
+                    : { w: 4000, h: 3000, label: '4:3 12MP', cropNative: true };
             } else {
-                const target = Math.max(maxSide, 3840);
-                const scale = target / maxSide;
-                return { w: Math.round(origW * scale), h: Math.round(origH * scale), label: '4K Auto' };
+                return ratio < 0.66
+                    ? { w: 2160, h: 3840, label: '9:16 4K', cropNative: true }
+                    : { w: 3000, h: 4000, label: '3:4 12MP', cropNative: true };
             }
         }
 
-        if (mode === 'original') return { w: origW, h: origH, label: '1:1' };
-        const targetLongSide = mode === '4k' ? 3840 : 1920;
-        if (mode === 'fhd' && maxSide >= 1920) return { w: origW, h: origH, label: 'FHD' };
-        const scale = targetLongSide / maxSide;
-        return { w: Math.round(origW * scale), h: Math.round(origH * scale), label: mode === '4k' ? '4K' : 'FHD' };
+        if (mode === 'ratio916') {
+            return isLandscape
+                ? { w: 3840, h: 2160, label: '16:9 4K', cropNative: true }
+                : { w: 2160, h: 3840, label: '9:16 4K', cropNative: true };
+        }
+
+        if (mode === 'ratio34') {
+            return isLandscape
+                ? { w: 4000, h: 3000, label: '4:3 12MP', cropNative: true }
+                : { w: 3000, h: 4000, label: '3:4 12MP', cropNative: true };
+        }
+
+        return { w: origW, h: origH, label: '1:1 Orig', cropNative: false };
+    }
+
+    function drawImageCover(ctxTarget, img, targetW, targetH) {
+        const srcRatio = img.width / img.height;
+        const dstRatio = targetW / targetH;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+
+        if (Math.abs(srcRatio - dstRatio) > 0.01) {
+            if (srcRatio > dstRatio) {
+                sw = Math.round(img.height * dstRatio);
+                sx = Math.round((img.width - sw) / 2);
+            } else {
+                sh = Math.round(img.width / dstRatio);
+                sy = Math.round((img.height - sh) / 2);
+            }
+        }
+
+        const shakeX = (Math.random() - 0.5) * 0.4;
+        const shakeY = (Math.random() - 0.5) * 0.4;
+        ctxTarget.save();
+        ctxTarget.translate(targetW / 2 + shakeX, targetH / 2 + shakeY);
+        ctxTarget.rotate((0.06 * Math.PI) / 180);
+        ctxTarget.scale(1.003, 1.003);
+        ctxTarget.drawImage(img, sx, sy, sw, sh, -targetW / 2, -targetH / 2, targetW, targetH);
+        ctxTarget.restore();
     }
 
     async function handleFiles(files) {
@@ -1703,8 +1749,8 @@
         workspace.style.display = 'none';
         processingOverlay.style.display = 'block';
         processingTitle.textContent = files.length > 1
-            ? `Sintetizando lote de ${files.length} fotos en S26 Ultra...`
-            : 'Sintetizando lectura de sensor ISOCELL...';
+            ? `Reconstruyendo lote de ${files.length} fotos en S26 Ultra...`
+            : 'Reconstruyendo micro-textura y lectura ISOCELL...';
 
         setNowDateTimeInput();
         const baseDate = getSelectedDateObject();
@@ -1817,9 +1863,9 @@
                 shutterDenom: 1000,
                 dof: 14,
                 temp: autoTemp,
-                skin: 10,
-                grain: 5,
-                sharp: 5,
+                skin: 22,
+                grain: 8,
+                sharp: 16,
                 hdr: 4,
                 sceneLabel: 'Día / Alta Luz'
             };
@@ -1829,10 +1875,10 @@
                 shutterDenom: 100,
                 dof: 18,
                 temp: autoTemp,
-                skin: 12,
-                grain: 7,
-                sharp: 4,
-                hdr: 3,
+                skin: 26,
+                grain: 11,
+                sharp: 15,
+                hdr: 4,
                 sceneLabel: 'Interior / Espejo'
             };
         } else {
@@ -1841,10 +1887,10 @@
                 shutterDenom: 40,
                 dof: 22,
                 temp: autoTemp,
-                skin: 14,
-                grain: 12,
-                sharp: 4,
-                hdr: 4,
+                skin: 30,
+                grain: 15,
+                sharp: 14,
+                hdr: 5,
                 sceneLabel: 'Baja Luz f/1.7'
             };
         }
@@ -1853,7 +1899,7 @@
     function processSingleItem(item, updateUI = true) {
         return new Promise(resolve => {
             const img = item.img;
-            const { w, h, label: resLabel } = getTargetDimensions(img.width, img.height, currentResolution);
+            const { w, h, label: resLabel, cropNative } = getTargetDimensions(img.width, img.height, currentResolution);
             canvas.width = w;
             canvas.height = h;
 
@@ -1876,21 +1922,25 @@
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
 
-            const shakeX = (Math.random() - 0.5) * 0.4;
-            const shakeY = (Math.random() - 0.5) * 0.4;
-            ctx.save();
-            ctx.translate(w / 2 + shakeX, h / 2 + shakeY);
-            ctx.rotate((0.06 * Math.PI) / 180);
-            ctx.scale(1.003, 1.003);
-            ctx.drawImage(img, -w / 2, -h / 2, w, h);
-            ctx.restore();
+            if (cropNative) {
+                drawImageCover(ctx, img, w, h);
+            } else {
+                const shakeX = (Math.random() - 0.5) * 0.4;
+                const shakeY = (Math.random() - 0.5) * 0.4;
+                ctx.save();
+                ctx.translate(w / 2 + shakeX, h / 2 + shakeY);
+                ctx.rotate((0.06 * Math.PI) / 180);
+                ctx.scale(1.003, 1.003);
+                ctx.drawImage(img, -w / 2, -h / 2, w, h);
+                ctx.restore();
+            }
 
             const dofFalloff = parseInt(dofSlider.value, 10) / 100;
             const tempShift = parseInt(tempSlider.value, 10);
             const sharp = parseInt(sharpSlider.value, 10) / 100;
             const grain = parseInt(grainSlider.value, 10);
             const hdrAmount = parseInt(hdrSlider.value, 10) / 100;
-            const skinTexture = parseInt(skinSlider.value, 10) / 100;
+            const microTexStrength = parseInt(skinSlider.value, 10) / 100;
 
             const imageData = ctx.getImageData(0, 0, w, h);
             const data = imageData.data;
@@ -1926,17 +1976,21 @@
                     const gRaw = copy[idx + 1];
                     const bRaw = copy[bIdx + 2];
 
-                    const isSkinPixel = skinTexture > 0 && rRaw > 85 && gRaw > 40 && bRaw > 20 &&
+                    const isSkinPixel = rRaw > 85 && gRaw > 40 && bRaw > 20 &&
                         rRaw > gRaw && rRaw > bRaw && Math.abs(rRaw - gRaw) > 12;
 
-                    let skinPoreDelta = 0;
-                    if (isSkinPixel) {
-                        const cellWave = Math.sin(x * 0.85) * Math.cos(y * 0.85) + (Math.random() - 0.5) * 0.8;
-                        skinPoreDelta = cellWave * skinTexture * 3.8;
+                    // Micro-textura orgánica multi-frecuencia para romper suavizado en piel, vello y tejidos
+                    let organicMicroDelta = 0;
+                    if (microTexStrength > 0) {
+                        const hf1 = Math.sin(x * 0.92 + y * 0.37 + seed) * Math.cos(y * 0.89 - x * 0.31);
+                        const hf2 = Math.sin(x * 1.73 - y * 1.41 + seed * 1.7) * 0.6;
+                        const jitter = (Math.random() - 0.5) * 1.15;
+                        const surfaceGain = isSkinPixel ? 4.4 : 3.2;
+                        organicMicroDelta = (hf1 + hf2 + jitter) * microTexStrength * surfaceGain;
                     }
 
-                    const mix = sharp * 0.45;
-                    const edgeBlurMix = dofFalloff * Math.max(0, radialFactor - 0.25) * 0.35;
+                    const mix = sharp * 0.42;
+                    const edgeBlurMix = dofFalloff * Math.max(0, radialFactor - 0.28) * 0.32;
 
                     const channels = [
                         { srcIdx: rIdx, c: 0 },
@@ -1949,7 +2003,7 @@
                     const highlightRoll = hdrAmount * 8 * Math.pow(lum, 2.5);
                     const toneShift = shadowLift - highlightRoll;
 
-                    const shadowWeight = 1.25 - lum * 0.85;
+                    const shadowWeight = 1.25 - lum * 0.82;
                     const vignette = 1 - radialFactor * lensCfg.vignette;
                     const rgbOut = [0, 0, 0];
 
@@ -1972,8 +2026,11 @@
                             copy[srcIdx + 4 + c];
 
                         if (sharp > 0) {
-                            const center = val * 5;
-                            val = val * (1 - mix) + (center - neighbors) * mix;
+                            const avgN = neighbors * 0.25;
+                            const detail = val - avgN;
+                            // Umbral anti-halo: acentúa micro-detalles finos sin sobresaturar bordes altos
+                            const dampedDetail = Math.abs(detail) > 28 ? detail * 0.35 : detail;
+                            val = val + dampedDetail * mix * 2.1;
                         }
 
                         if (edgeBlurMix > 0) {
@@ -1984,10 +2041,10 @@
                         const kelvinBias = c === 0 ? tempShift * 0.65 : (c === 2 ? -tempShift * 0.65 : tempShift * 0.1);
                         const channelNoiseBoost = c === 2 ? 1.2 : (c === 0 ? 1.05 : 0.85);
                         const noise = grain > 0
-                            ? (Math.random() - 0.5) * grain * 1.35 * shadowWeight * channelNoiseBoost + bayerOffsets[c]
+                            ? (Math.random() - 0.5) * grain * 1.38 * shadowWeight * channelNoiseBoost + bayerOffsets[c]
                             : bayerOffsets[c];
 
-                        rgbOut[k] = (val + toneShift + skinPoreDelta + kelvinBias) * vignette + noise;
+                        rgbOut[k] = (val + toneShift + organicMicroDelta + kelvinBias) * vignette + noise;
                     }
 
                     const avg = (rgbOut[0] + rgbOut[1] + rgbOut[2]) / 3;
@@ -2040,27 +2097,27 @@
                     downloadBtnText.textContent = `Descargar Foto S26 Ultra (${resLabel})`;
                     if (currentResolution === 'auto') {
                         autoResTag.textContent = resLabel;
-                        resDecisionHint.textContent = `Auto eligió ${resLabel} (${w}×${h})`;
+                        resDecisionHint.textContent = `Nativo Samsung: ${resLabel} (${w}×${h})`;
                     } else {
-                        autoResTag.textContent = 'Inteligente';
-                        resDecisionHint.textContent = `Modo manual: ${w}×${h}`;
+                        autoResTag.textContent = '9:16 / 3:4';
+                        resDecisionHint.textContent = `Seleccionado: ${w}×${h}`;
                     }
 
                     if (presets[currentPresetKey]?.isAuto) {
                         autoOpticsTag.textContent = autoSceneName;
-                        opticsDecisionHint.textContent = `Auto: ${autoSceneName} · AWB ${tempStr} · f/1.7 ${dofSlider.value}%`;
+                        opticsDecisionHint.textContent = `Auto: ${autoSceneName} · Tex ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
                     } else {
                         autoOpticsTag.textContent = 'Escena Auto';
-                        opticsDecisionHint.textContent = `Manual: AWB ${tempStr} · f/1.7 ${dofSlider.value}%`;
+                        opticsDecisionHint.textContent = `Manual: Tex ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
                     }
 
                     auditAfterList.innerHTML = `
-                        <li>✓ Make/Model: samsung SM-S948B</li>
+                        <li>✓ EXIF JEITA: samsung SM-S948B</li>
                         <li>✓ MakerNote Samsung (0x927C)</li>
                         <li>✓ Perfil Color: ICC sRGB (APP2)</li>
                         <li>✓ IFD1 Thumb (${thumbData.w}×${thumbData.h}) + SubSec</li>
-                        <li>✓ Sensor: RGGB Bayer + PRNU</li>
-                        <li>✓ C2PA / IA: 0 rastros</li>
+                        <li>✓ Salida Nativa: ${w}×${h} (${resLabel})</li>
+                        <li>✓ Micro-Textura Orgánica Activa</li>
                     `;
                 }
 
