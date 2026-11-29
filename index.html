@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaxy S26 Ultra · ProVisual Optical Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #050507;
+            --bg-chassis: #0e0e12;
+            --bg-panel: rgba(24, 24, 30, 0.78);
+            --bg-elevated: #18181f;
+            --border-titanium: rgba(255, 255, 255, 0.11);
+            --border-glow: rgba(56, 189, 248, 0.45);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --samsung-blue: #38bdf8;
+            --samsung-indigo: #6366f1;
+            --pro-amber: #f59e0b;
+            --emerald-ok: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-void);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.16), transparent),
+                radial-gradient(ellipse 60% 40% at 90% 100%, rgba(99, 102, 241, 0.12), transparent),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 14px;
+        }
+
+        /* Chasis principal estilo Titanio */
+        .studio-chassis {
+            width: 100%;
+            max-width: 600px;
+            background: linear-gradient(165deg, rgba(24, 24, 31, 0.94) 0%, rgba(11, 11, 15, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-titanium);
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow:
+                0 30px 70px -15px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Barra superior tipo HUD de cámara */
+        .hud-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #7dd3fc;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--emerald-ok);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--emerald-ok);
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .sensor-spec {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.45;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+
+        /* Zona de carga con esquinas de enfoque óptico */
+        .drop-zone {
+            position: relative;
+            display: block;
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.06) 0%, rgba(18, 18, 24, 0.9) 100%);
+            border: 1.5px dashed rgba(148, 163, 184, 0.25);
+            border-radius: 20px;
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--samsung-blue);
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14) 0%, rgba(18, 18, 24, 0.95) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -10px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Marcas de esquina estilo visor de cámara */
+        .reticle-corner {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: rgba(56, 189, 248, 0.55);
+            border-style: solid;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        .drop-zone:hover .reticle-corner { width: 20px; height: 20px; border-color: var(--samsung-blue); }
+        .rc-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+        .rc-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+        .rc-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+        .rc-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+        .lens-ring {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: conic-gradient(from 45deg, #1e293b, #38bdf8, #1e293b, #6366f1, #1e293b);
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);
+        }
+
+        .lens-inner {
+            width: 100%;
+            height: 100%;
+            background: #0c0c10;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7dd3fc;
+        }
+
+        .drop-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+            color: #f8fafc;
+        }
+
+        .drop-hint {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .spec-chips {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .spec-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        input[type="file"] { display: none; }
+
+        /* Animación de escaneo láser durante procesamiento */
+        .processing-overlay {
+            display: none;
+            padding: 46px 20px;
+            text-align: center;
+            background: var(--bg-elevated);
+            border-radius: 20px;
+            border: 1px solid var(--border-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scan-beam {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--samsung-blue), #ffffff, var(--samsung-blue), transparent);
+            box-shadow: 0 0 18px var(--samsung-blue);
+            animation: scanMove 1.4s ease-in-out infinite;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0%; opacity: 0.3; }
+            50% { top: 96%; opacity: 1; }
+            100% { top: 0%; opacity: 0.3; }
+        }
+
+        .spinner {
+            width: 42px;
+            height: 42px;
+            border: 3px solid rgba(56, 189, 248, 0.15);
+            border-top-color: var(--samsung-blue);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Workspace activo */
+        #workspace {
+            display: none;
+            animation: revealStudio 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes revealStudio {
+            from { opacity: 0; transform: translateY(12px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Barra de telemetría EXIF */
+        .telemetry-card {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+        }
+
+        .telemetry-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #6ee7b7;
+        }
+
+        .new-photo-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .new-photo-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .exif-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .exif-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.69rem;
+            background: rgba(9, 9, 13, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .exif-chip.highlight {
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.25);
+        }
+
+        /* Visor Comparador Pro con Retícula */
+        .viewfinder-frame {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #000;
+            user-select: none;
+            touch-action: pan-y;
+            margin-bottom: 16px;
+            box-shadow: 0 16px 35px -10px rgba(0, 0, 0, 0.75);
+        }
+
+        .viewfinder-frame img {
+            display: block;
+            width: 100%;
+            max-height: 450px;
+            object-fit: contain;
+        }
+
+        /* Regla de tercios sutil en el visor */
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px);
+            background-size: 33.333% 33.333%;
+            opacity: 0.45;
+        }
+
+        .img-before-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            clip-path: inset(0 50% 0 0);
+        }
+
+        .compare-slider-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: linear-gradient(to bottom, rgba(56,189,248,0.4), #ffffff, rgba(56,189,248,0.4));
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
+            pointer-events: none;
+        }
+
+        .compare-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 36px;
+            height: 36px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .vf-badge {
+            position: absolute;
+            top: 12px;
+            background: rgba(9, 9, 12, 0.76);
+            backdrop-filter: blur(8px);
+            color: #f8fafc;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 7px;
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            letter-spacing: 0.03em;
+        }
+
+        .vf-before { left: 12px; color: #94a3b8; }
+        .vf-after { right: 12px; color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
+
+        /* Secciones de control */
+        .control-section {
+            margin-bottom: 14px;
+        }
+
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .section-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        .selector-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .pro-btn {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: var(--text-secondary);
+            padding: 10px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            position: relative;
+        }
+
+        .pro-btn span {
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .pro-btn small {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.67rem;
+            opacity: 0.75;
+        }
+
+        .pro-btn:hover {
+            border-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .pro-btn.active {
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.06) 100%);
+            border-color: var(--samsung-blue);
+            color: #ffffff;
+            box-shadow: 0 4px 15px -4px rgba(56, 189, 248, 0.3);
+        }
+
+        .pro-btn.active small {
+            color: #7dd3fc;
+            opacity: 1;
+        }
+
+        .pro-btn.res-btn.active {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.06) 100%);
+            border-color: var(--emerald-ok);
+            box-shadow: 0 4px 15px -4px rgba(16, 185, 129, 0.3);
+        }
+
+        .pro-btn.res-btn.active small {
+            color: #6ee7b7;
+        }
+
+        /* Acordeón Pro Manual */
+        .manual-toggle {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            transition: all 0.2s;
+        }
+
+        .manual-toggle:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+
+        .manual-controls {
+            display: none;
+            background: var(--bg-elevated);
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 16px;
+        }
+
+        .manual-controls.open { display: block; }
+        .control-group { margin-bottom: 14px; }
+        .control-group:last-child { margin-bottom: 0; }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 7px;
+            color: var(--text-secondary);
+        }
+
+        .control-header span:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            color: #7dd3fc;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--samsung-blue);
+            cursor: pointer;
+            height: 5px;
+            background: #272730;
+            border-radius: 4px;
+        }
+
+        /* Botones de acción principales */
+        .cta-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-download {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+
+        .btn-download:hover { filter: brightness(1.06); transform: translateY(-1px); }
+        .btn-download:active { transform: scale(0.99); }
+
+        .btn-share {
+            width: 100%;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px -6px rgba(37, 99, 235, 0.45);
+        }
+
+        .footer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 18px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="studio-chassis">
+    <!-- HUD Superior -->
+    <div class="hud-topbar">
+        <div class="brand-pill">
+            <span class="live-dot"></span>
+            GALAXY S26 ULTRA · ISP
+        </div>
+        <div class="sensor-spec">ISOCELL 23mm f/1.7</div>
+    </div>
+
+    <div class="header">
+        <h1>ProVisual Optical Studio</h1>
+        <p class="subtitle">Reconstrucción óptica en Full HD / 4K con colorimetría HDR, grano térmico de sensor e inyección EXIF nativa <strong style="color:#cbd5e1;">SM-S948B</strong>.</p>
+    </div>
+
+    <!-- Drop Zone con retícula de enfoque -->
+    <label class="drop-zone" id="dropZone">
+        <span class="reticle-corner rc-tl"></span>
+        <span class="reticle-corner rc-tr"></span>
+        <span class="reticle-corner rc-bl"></span>
+        <span class="reticle-corner rc-br"></span>
+
+        <div class="lens-ring">
+            <div class="lens-inner">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+        </div>
+        <div class="drop-title">Cargar o arrastrar fotografía</div>
+        <div class="drop-hint">Conversión automática instantánea sin marcas de agua ni firmas de IA</div>
+
+        <div class="spec-chips">
+            <span class="spec-chip">EXIF SM-S948B</span>
+            <span class="spec-chip">UPSCALE 4K</span>
+            <span class="spec-chip">CMOS NOISE</span>
+            <span class="spec-chip">100% LOCAL</span>
+        </div>
+        <input type="file" id="imageInput" accept="image/*">
+    </label>
+
+    <!-- Escáner láser de procesamiento -->
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="scan-beam"></div>
+        <div class="spinner"></div>
+        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;">Calibrando ProVisual Engine...</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Inyectando cabecera EXIF SM-S948B y reconstruyendo matriz óptica</div>
+    </div>
+
+    <!-- Área de Estudio Activa -->
+    <div id="workspace">
+        <!-- Tarjeta de telemetría EXIF -->
+        <div class="telemetry-card">
+            <div class="telemetry-top">
+                <div class="status-badge">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span id="fileMetaInfo">20261129_171500.jpg</span>
+                </div>
+                <button class="new-photo-btn" id="changePhotoBtn">Nueva foto</button>
+            </div>
+            <div class="exif-grid">
+                <span class="exif-chip highlight">samsung SM-S948B</span>
+                <span class="exif-chip">23mm · f/1.7</span>
+                <span class="exif-chip" id="exifIsoTag">ISO 125</span>
+                <span class="exif-chip" id="exifShutterTag">1/120s</span>
+                <span class="exif-chip" id="exifResTag">1920×1080</span>
+            </div>
+        </div>
+
+        <!-- Visor comparador con retícula -->
+        <div class="viewfinder-frame" id="compareWrapper">
+            <img id="afterImg" alt="Resultado S26 Ultra">
+            <div class="img-before-overlay" id="beforeOverlay">
+                <img id="beforeImg" alt="Original">
+            </div>
+            <div class="grid-overlay"></div>
+            <span class="vf-badge vf-before">RAW / ORIGINAL</span>
+            <span class="vf-badge vf-after" id="afterBadge">S26 ULTRA · FHD</span>
+            <div class="compare-slider-line" id="sliderLine">
+                <div class="compare-handle">⇄</div>
+            </div>
+        </div>
+
+        <!-- Selector de Resolución -->
+        <div class="control-section">
+            <div class="section-header-row">
+                <span class="section-label">Resolución de salida</span>
+                <span class="section-hint">JPEG 95% · sRGB</span>
+            </div>
+            <div class="selector-grid">
+                <button class="pro-btn res-btn" data-res="original">
+                    <span>Original</span>
+                    <small id="origResTag">1:1</small>
+                </button>
+                <button class="pro-btn res-btn active" data-res="fhd">
+                    <span>Full HD</span>
+                    <small>1920px</small>
+                </button>
+                <button class="pro-btn res-btn" data-res="4k">
+                    <span>4K Ultra HD</span>
+                    <small>3840px</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- Selector de Escena ProVisual -->
+        <div class="control-section">
+            <div class="section-header-row">
+                <span class="section-label">Perfil óptico ProVisual</span>
+                <span class="section-hint">Lente 23mm Principal</span>
+            </div>
+            <div class="selector-grid">
+                <button class="pro-btn preset-btn" data-preset="dia">
+                    <span>Luz Día</span>
+                    <small>ISO 50 · 1/1000s</small>
+                </button>
+                <button class="pro-btn preset-btn active" data-preset="auto">
+                    <span>Auto HDR</span>
+                    <small>ISO 125 · 1/120s</small>
+                </button>
+                <button class="pro-btn preset-btn" data-preset="interior">
+                    <span>Interior</span>
+                    <small>ISO 640 · 1/40s</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- Calibración manual -->
+        <button class="manual-toggle" id="manualToggle">
+            <span style="display:flex; align-items:center; gap:8px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                Calibración fina del sensor ISOCELL
+            </span>
+            <span id="toggleArrow">▼</span>
+        </button>
+
+        <div class="manual-controls" id="manualControls">
+            <div class="control-group">
+                <div class="control-header">
+                    <span>Ruido térmico CMOS (Sombras)</span>
+                    <span id="grainVal">11</span>
+                </div>
+                <input type="range" id="grainSlider" min="0" max="40" value="11">
+            </div>
+
+            <div class="control-group">
+                <div class="control-header">
+                    <span>Nitidez Multi-Frame</span>
+                    <span id="sharpVal">28%</span>
+                </div>
+                <input type="range" id="sharpSlider" min="0" max="100" value="28">
+            </div>
+
+            <div class="control-group">
+                <div class="control-header">
+                    <span>Rango Dinámico HDR + Vibrancia</span>
+                    <span id="hdrVal">22%</span>
+                </div>
+                <input type="range" id="hdrSlider" min="0" max="50" value="22">
+            </div>
+        </div>
+
+        <!-- Botones CTA -->
+        <div class="cta-stack">
+            <button class="btn-download" id="downloadBtn">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span id="downloadBtnText">Descargar Foto S26 Ultra (Full HD)</span>
+            </button>
+            <button class="btn-share" id="shareBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Guardar en Galería / Compartir
+            </button>
+        </div>
+    </div>
+
+    <div class="footer-bar">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Procesamiento local offline · Sin subida a servidores</span>
+    </div>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const imageInput = document.getElementById('imageInput');
+    const processingOverlay = document.getElementById('processingOverlay');
+    const workspace = document.getElementById('workspace');
+    const changePhotoBtn = document.getElementById('changePhotoBtn');
+    const fileMetaInfo = document.getElementById('fileMetaInfo');
+    const origResTag = document.getElementById('origResTag');
+    const afterBadge = document.getElementById('afterBadge');
+    const downloadBtnText = document.getElementById('downloadBtnText');
+    const exifIsoTag = document.getElementById('exifIsoTag');
+    const exifShutterTag = document.getElementById('exifShutterTag');
+    const exifResTag = document.getElementById('exifResTag');
+
+    const beforeImg = document.getElementById('beforeImg');
+    const afterImg = document.getElementById('afterImg');
+    const beforeOverlay = document.getElementById('beforeOverlay');
+    const sliderLine = document.getElementById('sliderLine');
+    const compareWrapper = document.getElementById('compareWrapper');
+
+    const manualToggle = document.getElementById('manualToggle');
+    const manualControls = document.getElementById('manualControls');
+    const toggleArrow = document.getElementById('toggleArrow');
+
+    const grainSlider = document.getElementById('grainSlider');
+    const sharpSlider = document.getElementById('sharpSlider');
+    const hdrSlider = document.getElementById('hdrSlider');
+    const grainVal = document.getElementById('grainVal');
+    const sharpVal = document.getElementById('sharpVal');
+    const hdrVal = document.getElementById('hdrVal');
+
+    const downloadBtn = document.getElementById('downloadBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const resBtns = document.querySelectorAll('.res-btn');
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    let originalImage = null;
+    let currentBlob = null;
+    let currentPreviewUrl = null;
+    let currentFileName = '20261129_171500.jpg';
+    let currentResolution = 'fhd';
+    let currentExifParams = { iso: 125, shutterDenom: 120 };
+    let renderTimeout = null;
+
+    const presets = {
+        dia:      { grain: 6,  sharp: 24, hdr: 26, iso: 50,  shutterDenom: 1000 },
+        auto:     { grain: 11, sharp: 28, hdr: 22, iso: 125, shutterDenom: 120  },
+        interior: { grain: 22, sharp: 32, hdr: 18, iso: 640, shutterDenom: 40   }
+    };
+
+    // Inyector binario EXIF Samsung Galaxy S26 Ultra (SM-S948B)
+    function injectSamsungS26UltraExif(jpegArrayBuffer, width, height, iso, shutterDenom) {
+        const view = new DataView(jpegArrayBuffer);
+        if (view.getUint16(0) !== 0xFFD8) return jpegArrayBuffer;
+
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const exifDate = `${now.getFullYear()}:${pad(now.getMonth()+1)}:${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+        const encoder = new TextEncoder();
+        const bytes = [];
+
+        const pushU16 = v => { bytes.push((v >> 8) & 0xFF, v & 0xFF); };
+        const pushU32 = v => { bytes.push((v >>> 24) & 0xFF, (v >>> 16) & 0xFF, (v >>> 8) & 0xFF, v & 0xFF); };
+        const pushStr = s => {
+            const arr = encoder.encode(s + '\0');
+            for (let b of arr) bytes.push(b);
+            return arr.length;
+        };
+
+        pushStr('Exif\0');
+        bytes.push(0x4D, 0x4D, 0x00, 0x2A);
+        pushU32(8);
+
+        const ifd0Entries = [];
+        const exifIfdEntries = [];
+        const dataArea = [];
+
+        function addAscii(targetList, tag, str) {
+            const encoded = encoder.encode(str + '\0');
+            if (encoded.length <= 4) {
+                const padded = new Uint8Array(4);
+                padded.set(encoded);
+                const val = (padded[0] << 24) | (padded[1] << 16) | (padded[2] << 8) | padded[3];
+                targetList.push({ tag, type: 2, count: encoded.length, valueOrOffset: val >>> 0, isOffset: false });
+            } else {
+                const offset = dataArea.length;
+                for (let b of encoded) dataArea.push(b);
+                if (dataArea.length % 2 !== 0) dataArea.push(0);
+                targetList.push({ tag, type: 2, count: encoded.length, valueOrOffset: offset, isOffset: true });
+            }
+        }
+
+        function addShort(targetList, tag, val) {
+            targetList.push({ tag, type: 3, count: 1, valueOrOffset: (val << 16) >>> 0, isOffset: false });
+        }
+
+        function addLong(targetList, tag, val) {
+            targetList.push({ tag, type: 4, count: 1, valueOrOffset: val >>> 0, isOffset: false });
+        }
+
+        function addRational(targetList, tag, num, den) {
+            const offset = dataArea.length;
+            dataArea.push((num >>> 24) & 0xFF, (num >>> 16) & 0xFF, (num >>> 8) & 0xFF, num & 0xFF);
+            dataArea.push((den >>> 24) & 0xFF, (den >>> 16) & 0xFF, (den >>> 8) & 0xFF, den & 0xFF);
+            targetList.push({ tag, type: 5, count: 1, valueOrOffset: offset, isOffset: true });
+        }
+
+        addAscii(ifd0Entries, 0x010F, 'samsung');
+        addAscii(ifd0Entries, 0x0110, 'SM-S948B');
+        addShort(ifd0Entries, 0x0112, 1);
+        addRational(ifd0Entries, 0x011A, 72, 1);
+        addRational(ifd0Entries, 0x011B, 72, 1);
+        addShort(ifd0Entries, 0x0128, 2);
+        addAscii(ifd0Entries, 0x0131, 'S948BXXU1AYB1');
+        addAscii(ifd0Entries, 0x0132, exifDate);
+        addLong(ifd0Entries, 0x8769, 0);
+
+        addRational(exifIfdEntries, 0x829A, 1, shutterDenom);
+        addRational(exifIfdEntries, 0x829D, 17, 10);
+        addShort(exifIfdEntries, 0x8822, 2);
+        addShort(exifIfdEntries, 0x8827, iso);
+        addAscii(exifIfdEntries, 0x9003, exifDate);
+        addAscii(exifIfdEntries, 0x9004, exifDate);
+        addRational(exifIfdEntries, 0x920A, 630, 100);
+        addShort(exifIfdEntries, 0xA001, 1);
+        addLong(exifIfdEntries, 0xA002, width);
+        addLong(exifIfdEntries, 0xA003, height);
+        addShort(exifIfdEntries, 0xA405, 23);
+        addAscii(exifIfdEntries, 0xA434, 'Samsung S26 Ultra Rear Wide Camera 23mm f/1.7');
+
+        ifd0Entries.sort((a, b) => a.tag - b.tag);
+        exifIfdEntries.sort((a, b) => a.tag - b.tag);
+
+        const ifd0Offset = 8;
+        const ifd0Size = 2 + ifd0Entries.length * 12 + 4;
+        const exifIfdOffset = ifd0Offset + ifd0Size;
+        const exifIfdSize = 2 + exifIfdEntries.length * 12 + 4;
+        const dataAreaOffset = exifIfdOffset + exifIfdSize;
+
+        for (let entry of ifd0Entries) {
+            if (entry.tag === 0x8769) entry.valueOrOffset = exifIfdOffset;
+        }
+
+        function writeIfd(entries) {
+            pushU16(entries.length);
+            for (let e of entries) {
+                pushU16(e.tag);
+                pushU16(e.type);
+                pushU32(e.count);
+                pushU32(e.isOffset ? (dataAreaOffset + e.valueOrOffset) : e.valueOrOffset);
+            }
+            pushU32(0);
+        }
+
+        writeIfd(ifd0Entries);
+        writeIfd(exifIfdEntries);
+        for (let b of dataArea) bytes.push(b);
+
+        const app1Length = bytes.length + 2;
+        const app1Segment = new Uint8Array(2 + app1Length);
+        app1Segment[0] = 0xFF;
+        app1Segment[1] = 0xE1;
+        app1Segment[2] = (app1Length >> 8) & 0xFF;
+        app1Segment[3] = app1Length & 0xFF;
+        app1Segment.set(bytes, 4);
+
+        let bodyStart = 2;
+        if (view.getUint16(2) === 0xFFE0) {
+            const app0Len = view.getUint16(4);
+            bodyStart = 4 + app0Len;
+        }
+
+        const restOfJpeg = new Uint8Array(jpegArrayBuffer, bodyStart);
+        const finalBuffer = new Uint8Array(2 + app1Segment.length + restOfJpeg.length);
+        finalBuffer[0] = 0xFF;
+        finalBuffer[1] = 0xD8;
+        finalBuffer.set(app1Segment, 2);
+        finalBuffer.set(restOfJpeg, 2 + app1Segment.length);
+
+        return finalBuffer.buffer;
+    }
+
+    ['dragenter', 'dragover'].forEach(evt => {
+        dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+        dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+    });
+
+    dropZone.addEventListener('drop', e => {
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) handleFile(file);
+    });
+
+    imageInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file) handleFile(file);
+    });
+
+    changePhotoBtn.addEventListener('click', () => imageInput.click());
+
+    function getTargetDimensions(origW, origH, mode) {
+        if (mode === 'original') return { w: origW, h: origH };
+        const targetLongSide = mode === '4k' ? 3840 : 1920;
+        const maxSide = Math.max(origW, origH);
+        if (mode === 'fhd' && maxSide >= 1920) return { w: origW, h: origH };
+        const scale = targetLongSide / maxSide;
+        return { w: Math.round(origW * scale), h: Math.round(origH * scale) };
+    }
+
+    function handleFile(file) {
+        dropZone.style.display = 'none';
+        workspace.style.display = 'none';
+        processingOverlay.style.display = 'block';
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                originalImage = img;
+                beforeImg.src = e.target.result;
+                origResTag.textContent = `${img.width}×${img.height}`;
+
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                currentFileName = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.jpg`;
+
+                currentResolution = 'fhd';
+                resBtns.forEach(b => b.classList.toggle('active', b.dataset.res === 'fhd'));
+                applyPreset('auto', false);
+
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        processImage(() => {
+                            processingOverlay.style.display = 'none';
+                            workspace.style.display = 'block';
+                            updateCompareSlider(50);
+                        });
+                    }, 350);
+                });
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    resBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const mode = btn.dataset.res;
+            if (mode === currentResolution) return;
+            currentResolution = mode;
+            resBtns.forEach(b => b.classList.toggle('active', b.dataset.res === mode));
+
+            if (mode === '4k') {
+                downloadBtnText.textContent = 'Descargar Foto S26 Ultra (4K UHD)';
+                afterBadge.textContent = 'S26 ULTRA · 4K';
+            } else if (mode === 'fhd') {
+                downloadBtnText.textContent = 'Descargar Foto S26 Ultra (Full HD)';
+                afterBadge.textContent = 'S26 ULTRA · FHD';
+            } else {
+                downloadBtnText.textContent = 'Descargar Foto S26 Ultra (Original)';
+                afterBadge.textContent = 'S26 ULTRA · 1:1';
+            }
+            scheduleProcess(true);
+        });
+    });
+
+    function applyPreset(name, triggerProcess = true) {
+        const cfg = presets[name];
+        if (!cfg) return;
+        grainSlider.value = cfg.grain;
+        sharpSlider.value = cfg.sharp;
+        hdrSlider.value = cfg.hdr;
+        currentExifParams = { iso: cfg.iso, shutterDenom: cfg.shutterDenom };
+
+        exifIsoTag.textContent = `ISO ${cfg.iso}`;
+        exifShutterTag.textContent = `1/${cfg.shutterDenom}s`;
+
+        presetBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.preset === name));
+        updateLabels();
+        if (triggerProcess) scheduleProcess(false);
+    }
+
+    presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset, true));
+    });
+
+    manualToggle.addEventListener('click', () => {
+        const isOpen = manualControls.classList.toggle('open');
+        toggleArrow.textContent = isOpen ? '▲' : '▼';
+    });
+
+    function updateLabels() {
+        grainVal.textContent = grainSlider.value;
+        sharpVal.textContent = sharpSlider.value + '%';
+        hdrVal.textContent = hdrSlider.value + '%';
+    }
+
+    function scheduleProcess(isResChange = false) {
+        updateLabels();
+        if (!isResChange) presetBtns.forEach(btn => btn.classList.remove('active'));
+        clearTimeout(renderTimeout);
+        renderTimeout = setTimeout(() => processImage(), 80);
+    }
+
+    grainSlider.addEventListener('input', () => scheduleProcess(false));
+    sharpSlider.addEventListener('input', () => scheduleProcess(false));
+    hdrSlider.addEventListener('input', () => scheduleProcess(false));
+
+    function processImage(callback) {
+        if (!originalImage) return;
+
+        const { w, h } = getTargetDimensions(originalImage.width, originalImage.height, currentResolution);
+        canvas.width = w;
+        canvas.height = h;
+        fileMetaInfo.textContent = currentFileName;
+        exifResTag.textContent = `${w}×${h}`;
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate((0.09 * Math.PI) / 180);
+        ctx.scale(1.005, 1.005);
+        ctx.drawImage(originalImage, -w / 2, -h / 2, w, h);
+        ctx.restore();
+
+        const isUpscaled = w > originalImage.width;
+        const baseSharp = parseInt(sharpSlider.value, 10) / 100;
+        const sharp = isUpscaled ? Math.min(1, baseSharp + 0.1) : baseSharp;
+        const grain = parseInt(grainSlider.value, 10);
+        const hdrAmount = parseInt(hdrSlider.value, 10) / 100;
+
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const data = imageData.data;
+        const copy = new Uint8ClampedArray(data);
+
+        const halfW = w * 0.5;
+        const halfH = h * 0.5;
+        const maxDist = Math.hypot(halfW, halfH);
+
+        for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+                const idx = (y * w + x) * 4;
+                const dx = x - halfW;
+                const dy = y - halfH;
+                const radialFactor = Math.pow(Math.hypot(dx, dy) / maxDist, 2);
+
+                let rSampleX = x;
+                let bSampleX = x;
+                if (radialFactor > 0.08) {
+                    const shift = Math.round(1.1 * radialFactor * (dx > 0 ? 1 : -1));
+                    rSampleX = Math.min(w - 2, Math.max(1, x + shift));
+                    bSampleX = Math.min(w - 2, Math.max(1, x - shift));
+                }
+
+                const rIdx = (y * w + rSampleX) * 4;
+                const bIdx = (y * w + bSampleX) * 4;
+
+                const mix = sharp * 0.58;
+                const channels = [
+                    { srcIdx: rIdx, c: 0 },
+                    { srcIdx: idx,  c: 1 },
+                    { srcIdx: bIdx, c: 2 }
+                ];
+
+                const lum = (copy[rIdx] * 0.299 + copy[idx + 1] * 0.587 + copy[bIdx + 2] * 0.114) / 255;
+                const shadowLift = hdrAmount * 18 * Math.pow(1 - lum, 2.2);
+                const highlightRoll = hdrAmount * 10 * Math.pow(lum, 2.5);
+                const toneShift = shadowLift - highlightRoll;
+
+                const shadowWeight = 1.3 - lum * 0.85;
+                const vignette = 1 - radialFactor * 0.022;
+                const rgbOut = [0, 0, 0];
+
+                for (let k = 0; k < 3; k++) {
+                    const { srcIdx, c } = channels[k];
+                    let val = copy[srcIdx + c];
+
+                    if (sharp > 0) {
+                        const center = copy[srcIdx + c] * 5;
+                        const neighbors =
+                            copy[srcIdx - w * 4 + c] +
+                            copy[srcIdx + w * 4 + c] +
+                            copy[srcIdx - 4 + c] +
+                            copy[srcIdx + 4 + c];
+                        val = val * (1 - mix) + (center - neighbors) * mix;
+                    }
+
+                    const channelNoiseBoost = c === 2 ? 1.25 : (c === 0 ? 1.05 : 0.85);
+                    const noise = grain > 0
+                        ? (Math.random() - 0.5) * grain * 1.55 * shadowWeight * channelNoiseBoost
+                        : 0;
+
+                    rgbOut[k] = (val + toneShift) * vignette + noise;
+                }
+
+                const avg = (rgbOut[0] + rgbOut[1] + rgbOut[2]) / 3;
+                const vibranceBoost = 1 + hdrAmount * 0.28;
+                for (let k = 0; k < 3; k++) {
+                    let finalVal = avg + (rgbOut[k] - avg) * vibranceBoost;
+                    data[idx + k] = finalVal < 0 ? 0 : (finalVal > 255 ? 255 : finalVal);
+                }
+            }
+        }
+
+        ctx.putImageData(imageData, 0, 0);
+
+        canvas.toBlob(async function(rawBlob) {
+            const rawBuffer = await rawBlob.arrayBuffer();
+            const exifBuffer = injectSamsungS26UltraExif(
+                rawBuffer,
+                w,
+                h,
+                currentExifParams.iso,
+                currentExifParams.shutterDenom
+            );
+            const finalBlob = new Blob([exifBuffer], { type: 'image/jpeg' });
+            currentBlob = finalBlob;
+
+            if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+            currentPreviewUrl = URL.createObjectURL(finalBlob);
+            afterImg.src = currentPreviewUrl;
+
+            const testFile = new File([finalBlob], currentFileName, { type: 'image/jpeg' });
+            if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+                shareBtn.style.display = 'flex';
+            }
+
+            if (callback) callback();
+        }, 'image/jpeg', 0.95);
+    }
+
+    let isDraggingCompare = false;
+    function updateCompareSlider(percent) {
+        const clamped = Math.max(0, Math.min(100, percent));
+        beforeOverlay.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+        sliderLine.style.left = `${clamped}%`;
+    }
+    function handleCompareMove(clientX) {
+        const rect = compareWrapper.getBoundingClientRect();
+        updateCompareSlider(((clientX - rect.left) / rect.width) * 100);
+    }
+
+    compareWrapper.addEventListener('mousedown', e => { isDraggingCompare = true; handleCompareMove(e.clientX); });
+    window.addEventListener('mousemove', e => { if (isDraggingCompare) handleCompareMove(e.clientX); });
+    window.addEventListener('mouseup', () => { isDraggingCompare = false; });
+    compareWrapper.addEventListener('touchstart', e => { isDraggingCompare = true; handleCompareMove(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener('touchmove', e => { if (isDraggingCompare) handleCompareMove(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener('touchend', () => { isDraggingCompare = false; });
+
+    downloadBtn.addEventListener('click', function() {
+        if (!currentBlob) return;
+        const url = URL.createObjectURL(currentBlob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = currentFileName;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+    });
+
+    shareBtn.addEventListener('click', async function() {
+        if (!currentBlob) return;
+        const file = new File([currentBlob], currentFileName, { type: 'image/jpeg' });
+        try {
+            await navigator.share({ files: [file], title: currentFileName });
+        } catch (err) {
+            if (err.name !== 'AbortError') console.error(err);
+        }
+    });
+</script>
+
+</body>
+</html>
