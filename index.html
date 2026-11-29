@@ -143,7 +143,7 @@
             background: radial-gradient(circle at center, rgba(56, 189, 248, 0.07) 0%, rgba(18, 18, 24, 0.92) 100%);
             border: 1.5px dashed rgba(148, 163, 184, 0.28);
             border-radius: 20px;
-            padding: 44px 20px;
+            padding: 42px 20px;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -664,7 +664,7 @@
     <div class="hud-topbar">
         <div class="brand-pill">
             <span class="live-dot"></span>
-            GALAXY S26 ULTRA · ISP DIRECT
+            GALAXY S26 ULTRA · HARDWARE ISP
         </div>
         <div class="hud-actions">
             <span class="sensor-spec" id="hudLensSpec">23mm f/1.7</span>
@@ -674,7 +674,7 @@
 
     <div class="header">
         <h1>ProVisual Optical Studio</h1>
-        <p class="subtitle">Salida directa de sensor <strong style="color:#cbd5e1;">SM-S948B</strong> sin rastros de edición ni firmas de IA.</p>
+        <p class="subtitle">Captura directa de sensor <strong style="color:#cbd5e1;">SM-S948B</strong> con miniatura EXIF interna, física óptica y cero rastros.</p>
     </div>
 
     <label class="drop-zone" id="dropZone">
@@ -688,13 +688,13 @@
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </div>
         </div>
-        <div class="drop-title">Cargar o arrastrar fotografía</div>
-        <div class="drop-hint">Resolución Inteligente Auto · Cero apariencia de retoque</div>
+        <div class="drop-title">Cargar o pegar fotografía (Ctrl+V)</div>
+        <div class="drop-hint">Miniatura EXIF IFD1 · Proporción nativa Samsung · Cero apariencia de retoque</div>
 
         <div class="spec-chips">
+            <span class="spec-chip">IFD1 THUMBNAIL</span>
             <span class="spec-chip">AUTO-RES</span>
             <span class="spec-chip">ZERO-RETOUCH</span>
-            <span class="spec-chip">EXIF SM-S948B</span>
             <span class="spec-chip">100% LOCAL</span>
         </div>
         <input type="file" id="imageInput" accept="image/*" multiple>
@@ -703,8 +703,8 @@
     <div class="processing-overlay" id="processingOverlay">
         <div class="scan-beam"></div>
         <div class="spinner"></div>
-        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Generando captura nativa S26 Ultra...</div>
-        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Detectando escala óptima y escribiendo matriz SM-S948B</div>
+        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Generando archivo nativo S26 Ultra...</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Incrustando miniatura IFD1, telemetría SM-S948B y grano CMOS</div>
     </div>
 
     <div id="workspace">
@@ -720,7 +720,7 @@
             <div class="telemetry-top">
                 <div class="status-badge">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span id="fileMetaInfo">20261129_174200.jpg</span>
+                    <span id="fileMetaInfo">20261129_174800.jpg</span>
                 </div>
                 <div class="top-mini-btns">
                     <button class="mini-action-btn" id="toggleAuditBtn">Auditoría EXIF</button>
@@ -733,13 +733,13 @@
                 <span class="exif-chip" id="exifIsoTag">ISO 160</span>
                 <span class="exif-chip" id="exifShutterTag">1/100s</span>
                 <span class="exif-chip" id="exifResTag">1920×1080</span>
-                <span class="exif-chip" id="exifGpsTag">GPS: Off</span>
+                <span class="exif-chip" id="exifThumbTag">IFD1: 160×120</span>
             </div>
         </div>
 
         <div class="audit-panel" id="auditPanel">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong style="color:#7dd3fc; font-size:0.78rem;">AUDITORÍA DE METADATOS Y FIRMAS</strong>
+                <strong style="color:#7dd3fc; font-size:0.78rem;">AUDITORÍA FORENSE DE METADATOS</strong>
                 <span style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:#64748b;">Escaneo Binario</span>
             </div>
             <div class="audit-grid">
@@ -774,10 +774,9 @@
             <button class="lens-pill-btn" data-lens="tele5">5x</button>
         </div>
 
-        <!-- Resolución con Modo Inteligente Auto -->
         <div class="control-section">
             <div class="section-header-row">
-                <span class="section-label">Resolución de salida</span>
+                <span class="section-label">Resolución y Proporción</span>
                 <span class="section-hint" id="resDecisionHint">Detección automática activa</span>
             </div>
             <div class="selector-grid-4">
@@ -856,12 +855,20 @@
         <button class="accordion-btn" id="manualToggle">
             <span style="display:flex; align-items:center; gap:8px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-                Ajuste fino de sensor (Opcional)
+                Igualador de Luz Ambiente y Sensor (Opcional)
             </span>
             <span id="toggleArrow">▼</span>
         </button>
 
         <div class="accordion-panel" id="manualControls">
+            <div class="control-group">
+                <div class="control-header">
+                    <span>Temperatura de luz (Unifica tonos IA)</span>
+                    <span id="tempVal">0 K</span>
+                </div>
+                <input type="range" id="tempSlider" min="-20" max="20" value="0">
+            </div>
+
             <div class="control-group">
                 <div class="control-header">
                     <span>Micro-poros de piel</span>
@@ -913,7 +920,7 @@
 
     <div class="footer-bar">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>100% Local · Resolución inteligente · EXIF SM-S948B completo</span>
+        <span>100% Local · Miniatura EXIF IFD1 nativa · Sensor SM-S948B</span>
     </div>
 </div>
 
@@ -981,7 +988,7 @@
     const exifIsoTag = document.getElementById('exifIsoTag');
     const exifShutterTag = document.getElementById('exifShutterTag');
     const exifResTag = document.getElementById('exifResTag');
-    const exifGpsTag = document.getElementById('exifGpsTag');
+    const exifThumbTag = document.getElementById('exifThumbTag');
 
     const beforeImg = document.getElementById('beforeImg');
     const afterImg = document.getElementById('afterImg');
@@ -999,10 +1006,12 @@
     const manualControls = document.getElementById('manualControls');
     const toggleArrow = document.getElementById('toggleArrow');
 
+    const tempSlider = document.getElementById('tempSlider');
     const skinSlider = document.getElementById('skinSlider');
     const grainSlider = document.getElementById('grainSlider');
     const sharpSlider = document.getElementById('sharpSlider');
     const hdrSlider = document.getElementById('hdrSlider');
+    const tempVal = document.getElementById('tempVal');
     const skinVal = document.getElementById('skinVal');
     const grainVal = document.getElementById('grainVal');
     const sharpVal = document.getElementById('sharpVal');
@@ -1036,10 +1045,10 @@
     };
 
     const presets = {
-        direct:   { skin: 12, grain: 7,  sharp: 4,  hdr: 3,  iso: 160, shutterDenom: 100, isAuto: true  },
-        dia:      { skin: 8,  grain: 5,  sharp: 6,  hdr: 6,  iso: 50,  shutterDenom: 1000, isAuto: false },
-        espejo:   { skin: 14, grain: 8,  sharp: 3,  hdr: 2,  iso: 200, shutterDenom: 80,  isAuto: false },
-        interior: { skin: 16, grain: 14, sharp: 5,  hdr: 5,  iso: 640, shutterDenom: 40,  isAuto: false }
+        direct:   { temp: 0, skin: 12, grain: 7,  sharp: 4,  hdr: 3,  iso: 160, shutterDenom: 100, isAuto: true  },
+        dia:      { temp: 2, skin: 8,  grain: 5,  sharp: 6,  hdr: 6,  iso: 50,  shutterDenom: 1000, isAuto: false },
+        espejo:   { temp: 3, skin: 14, grain: 8,  sharp: 3,  hdr: 2,  iso: 200, shutterDenom: 80,  isAuto: false },
+        interior: { temp: 4, skin: 16, grain: 14, sharp: 5,  hdr: 5,  iso: 640, shutterDenom: 40,  isAuto: false }
     };
 
     let batchItems = [];
@@ -1098,11 +1107,32 @@
                 detected++;
             }
         }
-        if (detected === 0) findings.push('Sin cabeceras de cámara física');
+        if (detected === 0) findings.push('Sin miniatura IFD1 ni EXIF físico');
         return findings;
     }
 
-    function injectSamsungS26UltraExif(jpegArrayBuffer, width, height, iso, shutterDenom, captureDate) {
+    // Genera una miniatura JPEG real de 160px para incrustar en IFD1 (igual que el hardware Samsung)
+    function createExifThumbnailBytes(sourceCanvas) {
+        return new Promise(resolve => {
+            const thumbCanvas = document.createElement('canvas');
+            const isPortrait = sourceCanvas.height >= sourceCanvas.width;
+            thumbCanvas.width = isPortrait ? 120 : 160;
+            thumbCanvas.height = isPortrait ? 160 : 120;
+            const tCtx = thumbCanvas.getContext('2d');
+            tCtx.drawImage(sourceCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+            thumbCanvas.toBlob(async blob => {
+                const buf = await blob.arrayBuffer();
+                resolve({
+                    bytes: new Uint8Array(buf),
+                    w: thumbCanvas.width,
+                    h: thumbCanvas.height
+                });
+            }, 'image/jpeg', 0.75);
+        });
+    }
+
+    // Inyector binario EXIF completo con IFD0 + ExifSubIFD + GPS + IFD1 Thumbnail real
+    function injectSamsungS26UltraExif(jpegArrayBuffer, width, height, iso, shutterDenom, captureDate, thumbData) {
         const view = new DataView(jpegArrayBuffer);
         if (view.getUint16(0) !== 0xFFD8) return jpegArrayBuffer;
 
@@ -1128,6 +1158,7 @@
         const ifd0Entries = [];
         const exifIfdEntries = [];
         const gpsIfdEntries = [];
+        const ifd1Entries = [];
         const dataArea = [];
 
         function addAscii(targetList, tag, str) {
@@ -1196,6 +1227,7 @@
             targetList.push({ tag, type: 5, count: 3, valueOrOffset: offset, isOffset: true });
         }
 
+        // IFD0
         addAscii(ifd0Entries, 0x010F, 'samsung');
         addAscii(ifd0Entries, 0x0110, 'SM-S948B');
         addShort(ifd0Entries, 0x0112, 1);
@@ -1208,6 +1240,7 @@
         addLong(ifd0Entries, 0x8769, 0);
         if (gpsCfg) addLong(ifd0Entries, 0x8825, 0);
 
+        // Exif SubIFD
         addRational(exifIfdEntries, 0x829A, 1, shutterDenom);
         addRational(exifIfdEntries, 0x829D, lensCfg.fNum, 10);
         addShort(exifIfdEntries, 0x8822, 2);
@@ -1244,9 +1277,18 @@
             addRational(gpsIfdEntries, 0x0006, gpsCfg.alt, 1);
         }
 
+        // IFD1: Miniatura interna JPEG nativa de hardware Samsung
+        addShort(ifd1Entries, 0x0103, 6); // Compression: JPEG
+        addRational(ifd1Entries, 0x011A, 72, 1);
+        addRational(ifd1Entries, 0x011B, 72, 1);
+        addShort(ifd1Entries, 0x0128, 2);
+        addLong(ifd1Entries, 0x0201, 0); // JPEGInterchangeFormat (offset de miniatura)
+        addLong(ifd1Entries, 0x0202, thumbData.bytes.length); // JPEGInterchangeFormatLength
+
         ifd0Entries.sort((a, b) => a.tag - b.tag);
         exifIfdEntries.sort((a, b) => a.tag - b.tag);
         gpsIfdEntries.sort((a, b) => a.tag - b.tag);
+        ifd1Entries.sort((a, b) => a.tag - b.tag);
 
         const ifd0Offset = 8;
         const ifd0Size = 2 + ifd0Entries.length * 12 + 4;
@@ -1254,14 +1296,20 @@
         const exifIfdSize = 2 + exifIfdEntries.length * 12 + 4;
         const gpsIfdOffset = exifIfdOffset + exifIfdSize;
         const gpsIfdSize = gpsCfg ? (2 + gpsIfdEntries.length * 12 + 4) : 0;
-        const dataAreaOffset = gpsIfdOffset + gpsIfdSize;
+        const ifd1Offset = gpsIfdOffset + gpsIfdSize;
+        const ifd1Size = 2 + ifd1Entries.length * 12 + 4;
+        const dataAreaOffset = ifd1Offset + ifd1Size;
+        const thumbOffset = dataAreaOffset + dataArea.length;
 
         for (let entry of ifd0Entries) {
             if (entry.tag === 0x8769) entry.valueOrOffset = exifIfdOffset;
             if (entry.tag === 0x8825) entry.valueOrOffset = gpsIfdOffset;
         }
+        for (let entry of ifd1Entries) {
+            if (entry.tag === 0x0201) entry.valueOrOffset = thumbOffset;
+        }
 
-        function writeIfd(entries) {
+        function writeIfd(entries, nextIfdOffset = 0) {
             pushU16(entries.length);
             for (let e of entries) {
                 pushU16(e.tag);
@@ -1269,13 +1317,15 @@
                 pushU32(e.count);
                 pushU32(e.isOffset ? (dataAreaOffset + e.valueOrOffset) : e.valueOrOffset);
             }
-            pushU32(0);
+            pushU32(nextIfdOffset);
         }
 
-        writeIfd(ifd0Entries);
-        writeIfd(exifIfdEntries);
-        if (gpsCfg) writeIfd(gpsIfdEntries);
+        writeIfd(ifd0Entries, ifd1Offset);
+        writeIfd(exifIfdEntries, 0);
+        if (gpsCfg) writeIfd(gpsIfdEntries, 0);
+        writeIfd(ifd1Entries, 0);
         for (let b of dataArea) bytes.push(b);
+        for (let b of thumbData.bytes) bytes.push(b);
 
         const app1Length = bytes.length + 2;
         const app1Segment = new Uint8Array(2 + app1Length);
@@ -1381,6 +1431,20 @@
         if (files.length) handleFiles(files);
     });
 
+    // Pegar directo desde portapapeles (Ctrl+V)
+    window.addEventListener('paste', e => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const pastedFiles = [];
+        for (const item of items) {
+            if (item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) pastedFiles.push(file);
+            }
+        }
+        if (pastedFiles.length) handleFiles(pastedFiles);
+    });
+
     changePhotoBtn.addEventListener('click', () => imageInput.click());
 
     toggleAuditBtn.addEventListener('click', () => {
@@ -1398,7 +1462,6 @@
         toggleArrow.textContent = open ? '▲' : '▼';
     });
 
-    // Cálculo automático inteligente de resolución según dimensiones de origen
     function getTargetDimensions(origW, origH, mode) {
         const maxSide = Math.max(origW, origH);
 
@@ -1428,7 +1491,7 @@
         processingOverlay.style.display = 'block';
         processingTitle.textContent = files.length > 1
             ? `Procesando lote de ${files.length} fotos en S26 Ultra...`
-            : 'Generando captura nativa S26 Ultra...';
+            : 'Generando archivo nativo S26 Ultra...';
 
         setNowDateTimeInput();
         const baseDate = getSelectedDateObject();
@@ -1550,6 +1613,7 @@
             ctx.drawImage(img, -w / 2, -h / 2, w, h);
             ctx.restore();
 
+            const tempShift = parseInt(tempSlider.value, 10);
             const sharp = parseInt(sharpSlider.value, 10) / 100;
             const grain = parseInt(grainSlider.value, 10);
             const hdrAmount = parseInt(hdrSlider.value, 10) / 100;
@@ -1622,12 +1686,15 @@
                             val = val * (1 - mix) + (center - neighbors) * mix;
                         }
 
+                        // Igualador de temperatura de luz ambiente (Kelvin)
+                        const kelvinBias = c === 0 ? tempShift * 0.65 : (c === 2 ? -tempShift * 0.65 : tempShift * 0.1);
+
                         const channelNoiseBoost = c === 2 ? 1.2 : (c === 0 ? 1.05 : 0.85);
                         const noise = grain > 0
                             ? (Math.random() - 0.5) * grain * 1.35 * shadowWeight * channelNoiseBoost
                             : 0;
 
-                        rgbOut[k] = (val + toneShift + skinPoreDelta) * vignette + noise;
+                        rgbOut[k] = (val + toneShift + skinPoreDelta + kelvinBias) * vignette + noise;
                     }
 
                     const avg = (rgbOut[0] + rgbOut[1] + rgbOut[2]) / 3;
@@ -1643,6 +1710,7 @@
 
             canvas.toBlob(async function(rawBlob) {
                 const rawBuffer = await rawBlob.arrayBuffer();
+                const thumbData = await createExifThumbnailBytes(canvas);
                 const captureDate = new Date(getSelectedDateObject().getTime() + activeIndex * 2000);
                 item.fileName = formatSamsungFileName(getSelectedDateObject(), activeIndex);
 
@@ -1652,7 +1720,8 @@
                     h,
                     currentExifParams.iso,
                     currentExifParams.shutterDenom,
-                    captureDate
+                    captureDate,
+                    thumbData
                 );
                 const finalBlob = new Blob([exifBuffer], { type: 'image/jpeg' });
                 item.outputBlob = finalBlob;
@@ -1668,6 +1737,7 @@
                     exifIsoTag.textContent = `ISO ${currentExifParams.iso}`;
                     exifShutterTag.textContent = `1/${currentExifParams.shutterDenom}s`;
                     exifResTag.textContent = `${w}×${h}`;
+                    exifThumbTag.textContent = `IFD1: ${thumbData.w}×${thumbData.h}`;
 
                     afterBadge.textContent = `S26 ULTRA · ${resLabel.toUpperCase()}`;
                     downloadBtnText.textContent = `Descargar Foto S26 Ultra (${resLabel})`;
@@ -1679,12 +1749,9 @@
                         resDecisionHint.textContent = `Modo manual: ${w}×${h}`;
                     }
 
-                    const gpsCfg = gpsLocations[gpsPresetSelect.value];
-                    exifGpsTag.textContent = gpsCfg ? `GPS: ${gpsCfg.name}` : 'GPS: Off';
-
                     auditAfterList.innerHTML = `
-                        <li>✓ Make: samsung</li>
-                        <li>✓ Model: SM-S948B</li>
+                        <li>✓ Make/Model: samsung SM-S948B</li>
+                        <li>✓ IFD1 Thumb: ${thumbData.w}×${thumbData.h} incrustada</li>
                         <li>✓ Lente: ${lensCfg.label}</li>
                         <li>✓ Exp: ISO ${currentExifParams.iso} · 1/${currentExifParams.shutterDenom}s</li>
                         <li>✓ Salida: ${w}×${h} (${resLabel})</li>
@@ -1724,6 +1791,7 @@
         const cfg = presets[name];
         if (!cfg) return;
         currentPresetKey = name;
+        tempSlider.value = cfg.temp;
         skinSlider.value = cfg.skin;
         grainSlider.value = cfg.grain;
         sharpSlider.value = cfg.sharp;
@@ -1740,6 +1808,8 @@
     });
 
     function updateLabels() {
+        const t = parseInt(tempSlider.value, 10);
+        tempVal.textContent = (t > 0 ? `+${t}` : t) + ' K';
         skinVal.textContent = skinSlider.value + '%';
         grainVal.textContent = grainSlider.value;
         sharpVal.textContent = sharpSlider.value + '%';
@@ -1760,7 +1830,7 @@
         }, 80);
     }
 
-    [skinSlider, grainSlider, sharpSlider, hdrSlider].forEach(sl => {
+    [tempSlider, skinSlider, grainSlider, sharpSlider, hdrSlider].forEach(sl => {
         sl.addEventListener('input', () => scheduleProcess(false));
     });
 
