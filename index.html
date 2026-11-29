@@ -703,7 +703,7 @@
     <div class="hud-topbar">
         <div class="brand-pill">
             <span class="live-dot"></span>
-            GALAXY S26 ULTRA · HARDWARE ISP
+            GALAXY S26 ULTRA · AUTO ISP
         </div>
         <div class="hud-actions">
             <span class="sensor-spec" id="hudLensSpec">23mm f/1.7</span>
@@ -713,7 +713,7 @@
 
     <div class="header">
         <h1>ProVisual Optical Studio</h1>
-        <p class="subtitle">Captura directa de sensor <strong style="color:#cbd5e1;">SM-S948B</strong> con física de apertura <strong style="color:#cbd5e1;">f/1.7</strong>, sub-segundos EXIF y miniatura <strong style="color:#cbd5e1;">IFD1</strong>.</p>
+        <p class="subtitle">Calibración 100% automática de resolución, óptica <strong style="color:#cbd5e1;">f/1.7</strong> y balance de blancos para <strong style="color:#cbd5e1;">SM-S948B</strong>.</p>
     </div>
 
     <label class="drop-zone" id="dropZone">
@@ -728,13 +728,13 @@
             </div>
         </div>
         <div class="drop-title">Cargar o pegar fotografía (Ctrl+V)</div>
-        <div class="drop-hint">Sub-segundos EXIF · Caída óptica f/1.7 · Lupa de detalle real 2x</div>
+        <div class="drop-hint">Resolución, óptica f/1.7 y temperatura Kelvin 100% automáticos</div>
 
         <div class="spec-chips">
+            <span class="spec-chip">AUTO-RES</span>
+            <span class="spec-chip">AUTO-OPTICS f/1.7</span>
+            <span class="spec-chip">AUTO-AWB KELVIN</span>
             <span class="spec-chip">IFD1 + SUBSEC</span>
-            <span class="spec-chip">F/1.7 OPTICS</span>
-            <span class="spec-chip">ZERO-RETOUCH</span>
-            <span class="spec-chip">100% LOCAL</span>
         </div>
         <input type="file" id="imageInput" accept="image/*" multiple>
     </label>
@@ -742,8 +742,8 @@
     <div class="processing-overlay" id="processingOverlay">
         <div class="scan-beam"></div>
         <div class="spinner"></div>
-        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Generando archivo nativo S26 Ultra...</div>
-        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Aplicando óptica f/1.7, sub-segundos EXIF y miniatura IFD1</div>
+        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Calibrando óptica y luz ambiente...</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Ajustando AWB Kelvin, caída f/1.7, sub-segundos y miniatura IFD1</div>
     </div>
 
     <div id="workspace">
@@ -759,7 +759,7 @@
             <div class="telemetry-top">
                 <div class="status-badge">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span id="fileMetaInfo">20261129_180012.jpg</span>
+                    <span id="fileMetaInfo">20261129_180700.jpg</span>
                 </div>
                 <div class="top-mini-btns">
                     <button class="mini-action-btn" id="toggleAuditBtn">Auditoría EXIF</button>
@@ -772,7 +772,7 @@
                 <span class="exif-chip" id="exifIsoTag">ISO 160</span>
                 <span class="exif-chip" id="exifShutterTag">1/100s</span>
                 <span class="exif-chip" id="exifResTag">3000×4000</span>
-                <span class="exif-chip" id="exifThumbTag">IFD1 · SubSec</span>
+                <span class="exif-chip" id="exifAwbTag">AWB Auto</span>
             </div>
         </div>
 
@@ -846,13 +846,13 @@
 
         <div class="control-section">
             <div class="section-header-row">
-                <span class="section-label">Perfil de Captura</span>
-                <span class="section-hint">Sin retoque artificial</span>
+                <span class="section-label">Óptica y Luz Ambiente</span>
+                <span class="section-hint" id="opticsDecisionHint">Calibración automática de escena</span>
             </div>
             <div class="selector-grid-4">
                 <button class="pro-btn preset-btn active" data-preset="direct">
-                    <span>Directo</span>
-                    <small>Cero retoque</small>
+                    <span>Auto IA</span>
+                    <small id="autoOpticsTag">Escena Auto</small>
                 </button>
                 <button class="pro-btn preset-btn" data-preset="dia">
                     <span>Luz Día</span>
@@ -900,7 +900,7 @@
         <button class="accordion-btn" id="manualToggle">
             <span style="display:flex; align-items:center; gap:8px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-                Óptica f/1.7, Luz Ambiente y Sensor (Opcional)
+                Ajuste manual fino (Solo si quieres modificar el Auto)
             </span>
             <span id="toggleArrow">▼</span>
         </button>
@@ -916,7 +916,7 @@
 
             <div class="control-group">
                 <div class="control-header">
-                    <span>Temperatura de luz (Unifica tonos IA)</span>
+                    <span>Balance de blancos (Temperatura Kelvin)</span>
                     <span id="tempVal">0 K</span>
                 </div>
                 <input type="range" id="tempSlider" min="-20" max="20" value="0">
@@ -973,7 +973,7 @@
 
     <div class="footer-bar">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>100% Local · SubSecTime + IFD1 + Óptica f/1.7 · SM-S948B</span>
+        <span>100% Local · Óptica, Luz Kelvin y Resolución Automáticas · SM-S948B</span>
     </div>
 </div>
 
@@ -1032,6 +1032,8 @@
     const autoResTag = document.getElementById('autoResTag');
     const origResTag = document.getElementById('origResTag');
     const resDecisionHint = document.getElementById('resDecisionHint');
+    const autoOpticsTag = document.getElementById('autoOpticsTag');
+    const opticsDecisionHint = document.getElementById('opticsDecisionHint');
     const afterBadge = document.getElementById('afterBadge');
     const downloadBtnText = document.getElementById('downloadBtnText');
     const zipBtnText = document.getElementById('zipBtnText');
@@ -1041,7 +1043,7 @@
     const exifIsoTag = document.getElementById('exifIsoTag');
     const exifShutterTag = document.getElementById('exifShutterTag');
     const exifResTag = document.getElementById('exifResTag');
-    const exifThumbTag = document.getElementById('exifThumbTag');
+    const exifAwbTag = document.getElementById('exifAwbTag');
 
     const beforeImg = document.getElementById('beforeImg');
     const afterImg = document.getElementById('afterImg');
@@ -1285,7 +1287,6 @@
             targetList.push({ tag, type: 5, count: 3, valueOrOffset: offset, isOffset: true });
         }
 
-        // IFD0
         addAscii(ifd0Entries, 0x010F, 'samsung');
         addAscii(ifd0Entries, 0x0110, 'SM-S948B');
         addShort(ifd0Entries, 0x0112, 1);
@@ -1298,7 +1299,6 @@
         addLong(ifd0Entries, 0x8769, 0);
         if (gpsCfg) addLong(ifd0Entries, 0x8825, 0);
 
-        // Exif SubIFD completo con SubSecTime e ImageUniqueID
         addRational(exifIfdEntries, 0x829A, 1, shutterDenom);
         addRational(exifIfdEntries, 0x829D, lensCfg.fNum, 10);
         addShort(exifIfdEntries, 0x8822, 2);
@@ -1339,7 +1339,6 @@
             addRational(gpsIfdEntries, 0x0006, gpsCfg.alt, 1);
         }
 
-        // IFD1: Miniatura interna JPEG nativa
         addShort(ifd1Entries, 0x0103, 6);
         addRational(ifd1Entries, 0x011A, 72, 1);
         addRational(ifd1Entries, 0x011B, 72, 1);
@@ -1551,8 +1550,8 @@
         workspace.style.display = 'none';
         processingOverlay.style.display = 'block';
         processingTitle.textContent = files.length > 1
-            ? `Procesando lote de ${files.length} fotos en S26 Ultra...`
-            : 'Generando archivo nativo S26 Ultra...';
+            ? `Calibrando lote de ${files.length} fotos en S26 Ultra...`
+            : 'Calibrando óptica y luz ambiente...';
 
         setNowDateTimeInput();
         const baseDate = getSelectedDateObject();
@@ -1628,18 +1627,75 @@
         await processSingleItem(item, true);
     }
 
-    function measureSceneLuminance(img) {
+    // Analizador automático de luminancia y temperatura de color (AWB Kelvin) de la escena
+    function analyzeSceneOpticsAndLight(img) {
         const sampleCanvas = document.createElement('canvas');
         sampleCanvas.width = 64;
         sampleCanvas.height = 64;
         const sCtx = sampleCanvas.getContext('2d');
         sCtx.drawImage(img, 0, 0, 64, 64);
         const d = sCtx.getImageData(0, 0, 64, 64).data;
-        let sum = 0;
+        let sumLum = 0;
+        let sumR = 0;
+        let sumB = 0;
+        const pixels = 64 * 64;
         for (let i = 0; i < d.length; i += 4) {
-            sum += (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114);
+            sumR += d[i];
+            sumB += d[i + 2];
+            sumLum += (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114);
         }
-        return (sum / (64 * 64)) / 255;
+        const avgLum = (sumLum / pixels) / 255;
+        const avgR = sumR / pixels;
+        const avgB = sumB / pixels;
+        const warmthDiff = (avgR - avgB) / 255;
+
+        // Balance de blancos automático: neutraliza dominantes frías o excesivamente cálidas
+        let autoTemp = 0;
+        if (warmthDiff < -0.02) {
+            autoTemp = 3; // Escena ligeramente fría -> calidez natural S26 Ultra
+        } else if (warmthDiff > 0.14) {
+            autoTemp = -2; // Escena muy amarilla -> neutraliza suavemente
+        } else {
+            autoTemp = 1;
+        }
+
+        if (avgLum > 0.62) {
+            return {
+                iso: 50,
+                shutterDenom: 1000,
+                dof: 14,
+                temp: autoTemp,
+                skin: 10,
+                grain: 5,
+                sharp: 5,
+                hdr: 4,
+                sceneLabel: 'Día / Alta Luz'
+            };
+        } else if (avgLum > 0.35) {
+            return {
+                iso: 160,
+                shutterDenom: 100,
+                dof: 18,
+                temp: autoTemp,
+                skin: 12,
+                grain: 7,
+                sharp: 4,
+                hdr: 3,
+                sceneLabel: 'Interior / Espejo'
+            };
+        } else {
+            return {
+                iso: 500,
+                shutterDenom: 40,
+                dof: 22,
+                temp: autoTemp,
+                skin: 14,
+                grain: 12,
+                sharp: 4,
+                hdr: 4,
+                sceneLabel: 'Baja Luz f/1.7'
+            };
+        }
     }
 
     function processSingleItem(item, updateUI = true) {
@@ -1650,16 +1706,19 @@
             canvas.height = h;
 
             const lensCfg = lenses[currentLensKey];
+            let autoSceneName = 'Manual';
 
             if (presets[currentPresetKey]?.isAuto) {
-                const avgLum = measureSceneLuminance(img);
-                if (avgLum > 0.62) {
-                    currentExifParams = { iso: 50, shutterDenom: 1000 };
-                } else if (avgLum > 0.35) {
-                    currentExifParams = { iso: 160, shutterDenom: 100 };
-                } else {
-                    currentExifParams = { iso: 500, shutterDenom: 40 };
-                }
+                const autoCfg = analyzeSceneOpticsAndLight(img);
+                currentExifParams = { iso: autoCfg.iso, shutterDenom: autoCfg.shutterDenom };
+                dofSlider.value = autoCfg.dof;
+                tempSlider.value = autoCfg.temp;
+                skinSlider.value = autoCfg.skin;
+                grainSlider.value = autoCfg.grain;
+                sharpSlider.value = autoCfg.sharp;
+                hdrSlider.value = autoCfg.hdr;
+                autoSceneName = autoCfg.sceneLabel;
+                updateLabels();
             }
 
             ctx.imageSmoothingEnabled = true;
@@ -1753,7 +1812,6 @@
                             val = val * (1 - mix) + (center - neighbors) * mix;
                         }
 
-                        // Caída óptica periférica f/1.7 (desenfoque suave en bordes lejanos)
                         if (edgeBlurMix > 0) {
                             const avgNeighbor = neighbors * 0.25;
                             val = val * (1 - edgeBlurMix) + avgNeighbor * edgeBlurMix;
@@ -1802,13 +1860,16 @@
                     currentPreviewUrl = URL.createObjectURL(finalBlob);
                     afterImg.src = currentPreviewUrl;
 
+                    const t = parseInt(tempSlider.value, 10);
+                    const tempStr = (t > 0 ? `+${t}` : t) + 'K';
+
                     fileMetaInfo.textContent = item.fileName;
                     exifLensTag.textContent = lensCfg.label;
                     hudLensSpec.textContent = lensCfg.label;
                     exifIsoTag.textContent = `ISO ${currentExifParams.iso}`;
                     exifShutterTag.textContent = `1/${currentExifParams.shutterDenom}s`;
                     exifResTag.textContent = `${w}×${h}`;
-                    exifThumbTag.textContent = `IFD1 · SubSec`;
+                    exifAwbTag.textContent = `AWB ${tempStr}`;
 
                     afterBadge.textContent = `S26 ULTRA · ${resLabel.toUpperCase()}`;
                     downloadBtnText.textContent = `Descargar Foto S26 Ultra (${resLabel})`;
@@ -1820,11 +1881,19 @@
                         resDecisionHint.textContent = `Modo manual: ${w}×${h}`;
                     }
 
+                    if (presets[currentPresetKey]?.isAuto) {
+                        autoOpticsTag.textContent = autoSceneName;
+                        opticsDecisionHint.textContent = `Auto: ${autoSceneName} · AWB ${tempStr} · f/1.7 ${dofSlider.value}%`;
+                    } else {
+                        autoOpticsTag.textContent = 'Escena Auto';
+                        opticsDecisionHint.textContent = `Manual: AWB ${tempStr} · f/1.7 ${dofSlider.value}%`;
+                    }
+
                     auditAfterList.innerHTML = `
                         <li>✓ Make/Model: samsung SM-S948B</li>
                         <li>✓ IFD1 Thumb: ${thumbData.w}×${thumbData.h} incrustada</li>
                         <li>✓ SubSecTime + ImageUniqueID</li>
-                        <li>✓ Óptica: ${lensCfg.label}</li>
+                        <li>✓ Óptica: ${lensCfg.label} (${autoSceneName})</li>
                         <li>✓ Salida: ${w}×${h} (${resLabel})</li>
                         <li>✓ C2PA / IA: 0 rastros</li>
                     `;
@@ -1911,14 +1980,12 @@
         inp.addEventListener('change', () => scheduleProcess(true));
     });
 
-    // Lupa 2x para inspeccionar detalles de piel
     zoomToggleBtn.addEventListener('click', () => {
         isZoomed = !isZoomed;
         compareWrapper.classList.toggle('zoom-active', isZoomed);
         zoomToggleBtn.classList.toggle('active', isZoomed);
     });
 
-    // Botón mantener presionado para ver original al instante
     ['mousedown', 'touchstart'].forEach(evt => {
         holdOrigBtn.addEventListener(evt, e => {
             e.preventDefault();
