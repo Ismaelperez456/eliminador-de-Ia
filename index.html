@@ -506,7 +506,6 @@
 
         .section-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; color: var(--text-muted); }
 
-        .selector-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .selector-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
         @media (max-width: 460px) { .selector-grid-4 { grid-template-columns: repeat(2, 1fr); } }
 
@@ -690,12 +689,12 @@
             </div>
         </div>
         <div class="drop-title">Cargar o arrastrar fotografía</div>
-        <div class="drop-hint">Modo Directo de Cámara (Cero apariencia de retoque) · Lotes ZIP</div>
+        <div class="drop-hint">Resolución Inteligente Auto · Cero apariencia de retoque</div>
 
         <div class="spec-chips">
+            <span class="spec-chip">AUTO-RES</span>
             <span class="spec-chip">ZERO-RETOUCH</span>
             <span class="spec-chip">EXIF SM-S948B</span>
-            <span class="spec-chip">CMOS SENSOR</span>
             <span class="spec-chip">100% LOCAL</span>
         </div>
         <input type="file" id="imageInput" accept="image/*" multiple>
@@ -705,7 +704,7 @@
         <div class="scan-beam"></div>
         <div class="spinner"></div>
         <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Generando captura nativa S26 Ultra...</div>
-        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Escribiendo parámetros de cámara SM-S948B y matriz CMOS</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Detectando escala óptima y escribiendo matriz SM-S948B</div>
     </div>
 
     <div id="workspace">
@@ -721,7 +720,7 @@
             <div class="telemetry-top">
                 <div class="status-badge">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span id="fileMetaInfo">20261129_172900.jpg</span>
+                    <span id="fileMetaInfo">20261129_174200.jpg</span>
                 </div>
                 <div class="top-mini-btns">
                     <button class="mini-action-btn" id="toggleAuditBtn">Auditoría EXIF</button>
@@ -731,8 +730,8 @@
             <div class="exif-grid">
                 <span class="exif-chip highlight">samsung SM-S948B</span>
                 <span class="exif-chip" id="exifLensTag">23mm · f/1.7</span>
-                <span class="exif-chip" id="exifIsoTag">ISO 125</span>
-                <span class="exif-chip" id="exifShutterTag">1/120s</span>
+                <span class="exif-chip" id="exifIsoTag">ISO 160</span>
+                <span class="exif-chip" id="exifShutterTag">1/100s</span>
                 <span class="exif-chip" id="exifResTag">1920×1080</span>
                 <span class="exif-chip" id="exifGpsTag">GPS: Off</span>
             </div>
@@ -762,7 +761,7 @@
             </div>
             <div class="grid-overlay"></div>
             <span class="vf-badge vf-before">ORIGINAL</span>
-            <span class="vf-badge vf-after" id="afterBadge">S26 ULTRA · FHD</span>
+            <span class="vf-badge vf-after" id="afterBadge">S26 ULTRA · AUTO</span>
             <div class="compare-slider-line" id="sliderLine">
                 <div class="compare-handle">⇄</div>
             </div>
@@ -775,22 +774,27 @@
             <button class="lens-pill-btn" data-lens="tele5">5x</button>
         </div>
 
+        <!-- Resolución con Modo Inteligente Auto -->
         <div class="control-section">
             <div class="section-header-row">
                 <span class="section-label">Resolución de salida</span>
-                <span class="section-hint">JPEG Cámara · sRGB</span>
+                <span class="section-hint" id="resDecisionHint">Detección automática activa</span>
             </div>
-            <div class="selector-grid-3">
+            <div class="selector-grid-4">
+                <button class="pro-btn res-btn active" data-res="auto">
+                    <span>Auto</span>
+                    <small id="autoResTag">Inteligente</small>
+                </button>
                 <button class="pro-btn res-btn" data-res="original">
                     <span>Original</span>
                     <small id="origResTag">1:1</small>
                 </button>
-                <button class="pro-btn res-btn active" data-res="fhd">
+                <button class="pro-btn res-btn" data-res="fhd">
                     <span>Full HD</span>
                     <small>1920px</small>
                 </button>
                 <button class="pro-btn res-btn" data-res="4k">
-                    <span>4K Ultra HD</span>
+                    <span>4K UHD</span>
                     <small>3840px</small>
                 </button>
             </div>
@@ -894,7 +898,7 @@
         <div class="cta-stack">
             <button class="btn-download" id="downloadBtn">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="downloadBtnText">Descargar Foto S26 Ultra (Full HD)</span>
+                <span id="downloadBtnText">Descargar Foto S26 Ultra (Auto)</span>
             </button>
             <button class="btn-batch-zip" id="downloadZipBtn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
@@ -909,7 +913,7 @@
 
     <div class="footer-bar">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>100% Local · Cero retoque artificial · EXIF SM-S948B completo</span>
+        <span>100% Local · Resolución inteligente · EXIF SM-S948B completo</span>
     </div>
 </div>
 
@@ -965,7 +969,9 @@
     const batchThumbs = document.getElementById('batchThumbs');
 
     const fileMetaInfo = document.getElementById('fileMetaInfo');
+    const autoResTag = document.getElementById('autoResTag');
     const origResTag = document.getElementById('origResTag');
+    const resDecisionHint = document.getElementById('resDecisionHint');
     const afterBadge = document.getElementById('afterBadge');
     const downloadBtnText = document.getElementById('downloadBtnText');
     const zipBtnText = document.getElementById('zipBtnText');
@@ -1029,7 +1035,6 @@
         seattle: { name: 'Seattle', lat: 47.6062, lon: -122.3321, alt: 52 }
     };
 
-    // Presets calibrados para que NO parezca foto retocada ("Directo" por defecto)
     const presets = {
         direct:   { skin: 12, grain: 7,  sharp: 4,  hdr: 3,  iso: 160, shutterDenom: 100, isAuto: true  },
         dia:      { skin: 8,  grain: 5,  sharp: 6,  hdr: 6,  iso: 50,  shutterDenom: 1000, isAuto: false },
@@ -1040,7 +1045,7 @@
     let batchItems = [];
     let activeIndex = 0;
     let currentPreviewUrl = null;
-    let currentResolution = 'fhd';
+    let currentResolution = 'auto';
     let currentLensKey = 'wide';
     let currentPresetKey = 'direct';
     let currentExifParams = { iso: 160, shutterDenom: 100 };
@@ -1097,7 +1102,6 @@
         return findings;
     }
 
-    // Inyector binario EXIF completo de Samsung Galaxy S26 Ultra (SM-S948B)
     function injectSamsungS26UltraExif(jpegArrayBuffer, width, height, iso, shutterDenom, captureDate) {
         const view = new DataView(jpegArrayBuffer);
         if (view.getUint16(0) !== 0xFFD8) return jpegArrayBuffer;
@@ -1192,7 +1196,6 @@
             targetList.push({ tag, type: 5, count: 3, valueOrOffset: offset, isOffset: true });
         }
 
-        // IFD0: Estructura estándar de cámara Samsung Android
         addAscii(ifd0Entries, 0x010F, 'samsung');
         addAscii(ifd0Entries, 0x0110, 'SM-S948B');
         addShort(ifd0Entries, 0x0112, 1);
@@ -1201,36 +1204,35 @@
         addShort(ifd0Entries, 0x0128, 2);
         addAscii(ifd0Entries, 0x0131, 'S948BXXU1AYB1');
         addAscii(ifd0Entries, 0x0132, exifDate);
-        addShort(ifd0Entries, 0x0213, 1); // YCbCrPositioning: Centered
+        addShort(ifd0Entries, 0x0213, 1);
         addLong(ifd0Entries, 0x8769, 0);
         if (gpsCfg) addLong(ifd0Entries, 0x8825, 0);
 
-        // Exif SubIFD: Telemetría fotográfica completa de cámara nativa
-        addRational(exifIfdEntries, 0x829A, 1, shutterDenom);          // ExposureTime
-        addRational(exifIfdEntries, 0x829D, lensCfg.fNum, 10);         // FNumber
-        addShort(exifIfdEntries, 0x8822, 2);                           // ExposureProgram: Normal
-        addShort(exifIfdEntries, 0x8827, iso);                         // ISOSpeedRatings
-        addUndefined(exifIfdEntries, 0x9000, [0x30, 0x32, 0x32, 0x30]); // ExifVersion 0220
-        addAscii(exifIfdEntries, 0x9003, exifDate);                    // DateTimeOriginal
-        addAscii(exifIfdEntries, 0x9004, exifDate);                    // DateTimeDigitized
-        addAscii(exifIfdEntries, 0x9010, '-03:00');                    // OffsetTime
-        addAscii(exifIfdEntries, 0x9011, '-03:00');                    // OffsetTimeOriginal
-        addRational(exifIfdEntries, 0x9201, Math.round(Math.log2(shutterDenom) * 100), 100); // ShutterSpeedValue
-        addRational(exifIfdEntries, 0x9202, Math.round(2 * Math.log2(lensCfg.fNum / 10) * 100), 100); // ApertureValue
-        addRational(exifIfdEntries, 0x9205, lensCfg.fNum, 10);         // MaxApertureValue
-        addShort(exifIfdEntries, 0x9207, 2);                           // MeteringMode: CenterWeightedAverage
-        addShort(exifIfdEntries, 0x9209, 0);                           // Flash: No Flash
-        addRational(exifIfdEntries, 0x920A, lensCfg.focalRealNum, 100);// FocalLength
-        addShort(exifIfdEntries, 0xA001, 1);                           // ColorSpace: sRGB
-        addLong(exifIfdEntries, 0xA002, width);                        // PixelXDimension
-        addLong(exifIfdEntries, 0xA003, height);                       // PixelYDimension
-        addShort(exifIfdEntries, 0xA402, 0);                           // ExposureMode: Auto
-        addShort(exifIfdEntries, 0xA403, 0);                           // WhiteBalance: Auto
-        addRational(exifIfdEntries, 0xA404, 100, 100);                 // DigitalZoomRatio: 1.00
-        addShort(exifIfdEntries, 0xA405, lensCfg.focal35);             // FocalLengthIn35mmFilm
-        addShort(exifIfdEntries, 0xA406, 0);                           // SceneCaptureType: Standard
-        addAscii(exifIfdEntries, 0xA433, 'samsung');                   // LensMake
-        addAscii(exifIfdEntries, 0xA434, lensCfg.modelName);           // LensModel
+        addRational(exifIfdEntries, 0x829A, 1, shutterDenom);
+        addRational(exifIfdEntries, 0x829D, lensCfg.fNum, 10);
+        addShort(exifIfdEntries, 0x8822, 2);
+        addShort(exifIfdEntries, 0x8827, iso);
+        addUndefined(exifIfdEntries, 0x9000, [0x30, 0x32, 0x32, 0x30]);
+        addAscii(exifIfdEntries, 0x9003, exifDate);
+        addAscii(exifIfdEntries, 0x9004, exifDate);
+        addAscii(exifIfdEntries, 0x9010, '-03:00');
+        addAscii(exifIfdEntries, 0x9011, '-03:00');
+        addRational(exifIfdEntries, 0x9201, Math.round(Math.log2(shutterDenom) * 100), 100);
+        addRational(exifIfdEntries, 0x9202, Math.round(2 * Math.log2(lensCfg.fNum / 10) * 100), 100);
+        addRational(exifIfdEntries, 0x9205, lensCfg.fNum, 10);
+        addShort(exifIfdEntries, 0x9207, 2);
+        addShort(exifIfdEntries, 0x9209, 0);
+        addRational(exifIfdEntries, 0x920A, lensCfg.focalRealNum, 100);
+        addShort(exifIfdEntries, 0xA001, 1);
+        addLong(exifIfdEntries, 0xA002, width);
+        addLong(exifIfdEntries, 0xA003, height);
+        addShort(exifIfdEntries, 0xA402, 0);
+        addShort(exifIfdEntries, 0xA403, 0);
+        addRational(exifIfdEntries, 0xA404, 100, 100);
+        addShort(exifIfdEntries, 0xA405, lensCfg.focal35);
+        addShort(exifIfdEntries, 0xA406, 0);
+        addAscii(exifIfdEntries, 0xA433, 'samsung');
+        addAscii(exifIfdEntries, 0xA434, lensCfg.modelName);
 
         if (gpsCfg) {
             addByte4(gpsIfdEntries, 0x0000, 2, 2, 0, 0);
@@ -1396,13 +1398,28 @@
         toggleArrow.textContent = open ? '▲' : '▼';
     });
 
+    // Cálculo automático inteligente de resolución según dimensiones de origen
     function getTargetDimensions(origW, origH, mode) {
-        if (mode === 'original') return { w: origW, h: origH };
-        const targetLongSide = mode === '4k' ? 3840 : 1920;
         const maxSide = Math.max(origW, origH);
-        if (mode === 'fhd' && maxSide >= 1920) return { w: origW, h: origH };
+
+        if (mode === 'auto') {
+            if (maxSide < 1920) {
+                const scale = 1920 / maxSide;
+                return { w: Math.round(origW * scale), h: Math.round(origH * scale), label: 'FHD Auto' };
+            } else if (maxSide < 3000) {
+                return { w: origW, h: origH, label: '1:1 Auto' };
+            } else {
+                const target = Math.max(maxSide, 3840);
+                const scale = target / maxSide;
+                return { w: Math.round(origW * scale), h: Math.round(origH * scale), label: '4K Auto' };
+            }
+        }
+
+        if (mode === 'original') return { w: origW, h: origH, label: '1:1' };
+        const targetLongSide = mode === '4k' ? 3840 : 1920;
+        if (mode === 'fhd' && maxSide >= 1920) return { w: origW, h: origH, label: 'FHD' };
         const scale = targetLongSide / maxSide;
-        return { w: Math.round(origW * scale), h: Math.round(origH * scale) };
+        return { w: Math.round(origW * scale), h: Math.round(origH * scale), label: mode === '4k' ? '4K' : 'FHD' };
     }
 
     async function handleFiles(files) {
@@ -1504,7 +1521,7 @@
     function processSingleItem(item, updateUI = true) {
         return new Promise(resolve => {
             const img = item.img;
-            const { w, h } = getTargetDimensions(img.width, img.height, currentResolution);
+            const { w, h, label: resLabel } = getTargetDimensions(img.width, img.height, currentResolution);
             canvas.width = w;
             canvas.height = h;
 
@@ -1524,7 +1541,6 @@
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
 
-            // Micro-desplazamiento subpíxel imperceptible para limpiar firmas espectrales sin alterar geometría
             const shakeX = (Math.random() - 0.5) * 0.4;
             const shakeY = (Math.random() - 0.5) * 0.4;
             ctx.save();
@@ -1625,7 +1641,6 @@
 
             ctx.putImageData(imageData, 0, 0);
 
-            // Compresión JPEG 0.92 idéntica a la salida nativa del ISP de Samsung
             canvas.toBlob(async function(rawBlob) {
                 const rawBuffer = await rawBlob.arrayBuffer();
                 const captureDate = new Date(getSelectedDateObject().getTime() + activeIndex * 2000);
@@ -1654,6 +1669,16 @@
                     exifShutterTag.textContent = `1/${currentExifParams.shutterDenom}s`;
                     exifResTag.textContent = `${w}×${h}`;
 
+                    afterBadge.textContent = `S26 ULTRA · ${resLabel.toUpperCase()}`;
+                    downloadBtnText.textContent = `Descargar Foto S26 Ultra (${resLabel})`;
+                    if (currentResolution === 'auto') {
+                        autoResTag.textContent = resLabel;
+                        resDecisionHint.textContent = `Auto eligió ${resLabel} (${w}×${h})`;
+                    } else {
+                        autoResTag.textContent = 'Inteligente';
+                        resDecisionHint.textContent = `Modo manual: ${w}×${h}`;
+                    }
+
                     const gpsCfg = gpsLocations[gpsPresetSelect.value];
                     exifGpsTag.textContent = gpsCfg ? `GPS: ${gpsCfg.name}` : 'GPS: Off';
 
@@ -1662,7 +1687,7 @@
                         <li>✓ Model: SM-S948B</li>
                         <li>✓ Lente: ${lensCfg.label}</li>
                         <li>✓ Exp: ISO ${currentExifParams.iso} · 1/${currentExifParams.shutterDenom}s</li>
-                        <li>✓ Perfil: Directo (Sin retoque)</li>
+                        <li>✓ Salida: ${w}×${h} (${resLabel})</li>
                         <li>✓ C2PA / IA: 0 rastros</li>
                     `;
 
@@ -1691,17 +1716,6 @@
             if (mode === currentResolution) return;
             currentResolution = mode;
             resBtns.forEach(b => b.classList.toggle('active', b.dataset.res === mode));
-
-            if (mode === '4k') {
-                downloadBtnText.textContent = 'Descargar Foto S26 Ultra (4K UHD)';
-                afterBadge.textContent = 'S26 ULTRA · 4K';
-            } else if (mode === 'fhd') {
-                downloadBtnText.textContent = 'Descargar Foto S26 Ultra (Full HD)';
-                afterBadge.textContent = 'S26 ULTRA · FHD';
-            } else {
-                downloadBtnText.textContent = 'Descargar Foto S26 Ultra (Original)';
-                afterBadge.textContent = 'S26 ULTRA · 1:1';
-            }
             scheduleProcess(true);
         });
     });
