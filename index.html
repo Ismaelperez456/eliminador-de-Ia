@@ -887,6 +887,19 @@
         .meta-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         @media (max-width: 480px) { .meta-form-grid { grid-template-columns: 1fr; } }
 
+        .custom-gps-box {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .custom-gps-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 0.75fr;
+            gap: 8px;
+        }
+        @media (max-width: 480px) { .custom-gps-grid { grid-template-columns: 1fr; } }
+
         .field-box label { display: block; font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 5px; font-weight: 600; }
 
         .studio-input, .studio-select {
@@ -1300,9 +1313,29 @@
                             <option value="tafi">Tafí Viejo, Tucumán</option>
                             <option value="smt">San Miguel de Tucumán</option>
                             <option value="bsas">Buenos Aires, AR</option>
-                            <option value="manila">Manila, PH</option>
                             <option value="seattle">Seattle, US</option>
+                            <option value="custom">Coordenadas personalizadas...</option>
                         </select>
+                    </div>
+                </div>
+
+                <div class="custom-gps-box" id="customGpsBox">
+                    <div class="custom-gps-grid">
+                        <div class="field-box">
+                            <label for="customLatInput">Latitud (ej. -26.7325)</label>
+                            <input type="text" id="customLatInput" class="studio-input" placeholder="-26.7325" value="-26.7325">
+                        </div>
+                        <div class="field-box">
+                            <label for="customLonInput">Longitud (ej. -65.2592)</label>
+                            <input type="text" id="customLonInput" class="studio-input" placeholder="-65.2592" value="-65.2592">
+                        </div>
+                        <div class="field-box">
+                            <label for="customAltInput">Altitud (m)</label>
+                            <input type="number" id="customAltInput" class="studio-input" placeholder="595" value="595">
+                        </div>
+                    </div>
+                    <div style="font-size:0.68rem; color:var(--text-muted); margin-top:6px;">
+                        Tip: Si pegas "lat, lon" completo en Latitud desde Google Maps, se separa solo.
                     </div>
                 </div>
             </div>
@@ -1494,7 +1527,6 @@
     let isPeeking = false;
     let undoStack = [];
 
-    // Variables del modo Clonar Textura (Self-Clone)
     let cloneSourcePt = null;
     let cloneStrokeStartPt = null;
 
@@ -1662,10 +1694,8 @@
 
         if (isPeeking) return;
 
-        // 1. Capa de texturas clonadas dentro de la misma foto
         dCtx.drawImage(cloneCanvas, 0, 0);
 
-        // 2. Capa de suavizado de bordes
         const blurTemp = document.createElement('canvas');
         blurTemp.width = w;
         blurTemp.height = h;
@@ -1677,7 +1707,6 @@
         bCtx.drawImage(softenCanvas, 0, 0);
         dCtx.drawImage(blurTemp, 0, 0);
 
-        // 3. Capa de restauración desde foto real
         if (realImg) {
             const restoreTemp = document.createElement('canvas');
             restoreTemp.width = w;
@@ -1990,6 +2019,10 @@
     const metaArrow = document.getElementById('metaArrow');
     const exifDateTimeInput = document.getElementById('exifDateTimeInput');
     const gpsPresetSelect = document.getElementById('gpsPresetSelect');
+    const customGpsBox = document.getElementById('customGpsBox');
+    const customLatInput = document.getElementById('customLatInput');
+    const customLonInput = document.getElementById('customLonInput');
+    const customAltInput = document.getElementById('customAltInput');
 
     const manualToggle = document.getElementById('manualToggle');
     const manualControls = document.getElementById('manualControls');
@@ -2033,9 +2066,28 @@
         tafi:    { name: 'Tafí Viejo', lat: -26.7325, lon: -65.2592, alt: 595 },
         smt:     { name: 'S.M. Tucumán', lat: -26.8241, lon: -65.2226, alt: 431 },
         bsas:    { name: 'Buenos Aires', lat: -34.6037, lon: -58.3816, alt: 25 },
-        manila:  { name: 'Manila', lat: 14.5995, lon: 120.9842, alt: 16 },
         seattle: { name: 'Seattle', lat: 47.6062, lon: -122.3321, alt: 52 }
     };
+
+    function getActiveGpsConfig() {
+        const key = gpsPresetSelect.value;
+        if (key === 'none') return null;
+        if (key === 'custom') {
+            const lat = parseFloat(String(customLatInput.value).replace(',', '.'));
+            const lon = parseFloat(String(customLonInput.value).replace(',', '.'));
+            const altRaw = parseFloat(String(customAltInput.value).replace(',', '.'));
+            if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                return null;
+            }
+            return {
+                name: 'Personalizada',
+                lat,
+                lon,
+                alt: isFinite(altRaw) && altRaw >= 0 ? Math.round(altRaw) : 100
+            };
+        }
+        return gpsLocations[key] || null;
+    }
 
     const presets = {
         direct:   { dof: 16, temp: 0, skin: 24, grain: 10, sharp: 7, hdr: 0, iso: 160, shutterDenom: 100,  isAuto: true  },
@@ -2170,7 +2222,7 @@
         ];
 
         const lensCfg = lenses[currentLensKey];
-        const gpsCfg = gpsLocations[gpsPresetSelect.value];
+        const gpsCfg = getActiveGpsConfig();
         const encoder = new TextEncoder();
 
         const ifd0Entries = [];
@@ -2994,9 +3046,15 @@
                         opticsDecisionHint.textContent = `Manual: Poros ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
                     }
 
+                    const activeGps = getActiveGpsConfig();
+                    const gpsAuditLine = activeGps
+                        ? `<li>✓ GPS EXIF: ${activeGps.lat.toFixed(4)}, ${activeGps.lon.toFixed(4)} (${activeGps.alt}m)</li>`
+                        : `<li>✓ GPS EXIF: Omitido (Privado)</li>`;
+
                     auditAfterList.innerHTML = `
                         <li>✓ EXIF JEITA: samsung SM-S948B</li>
                         <li>✓ MakerNote Samsung (0x927C)</li>
+                        ${gpsAuditLine}
                         <li>✓ Perfil Color: ICC sRGB (APP2)</li>
                         <li>✓ IFD1 Thumb (${thumbData.w}×${thumbData.h}) + SubSec</li>
                         <li>✓ Salida Nativa: ${w}×${h} (${resLabel})</li>
@@ -3076,8 +3134,26 @@
         sl.addEventListener('input', () => scheduleProcess(false));
     });
 
-    [exifDateTimeInput, gpsPresetSelect].forEach(inp => {
+    gpsPresetSelect.addEventListener('change', () => {
+        customGpsBox.style.display = gpsPresetSelect.value === 'custom' ? 'block' : 'none';
+        scheduleProcess(true);
+    });
+
+    customLatInput.addEventListener('input', () => {
+        const raw = customLatInput.value;
+        if (raw.includes(',')) {
+            const parts = raw.split(',');
+            if (parts.length >= 2) {
+                customLatInput.value = parts[0].trim();
+                customLonInput.value = parts[1].trim();
+            }
+        }
+        scheduleProcess(true);
+    });
+
+    [exifDateTimeInput, customLonInput, customAltInput].forEach(inp => {
         inp.addEventListener('change', () => scheduleProcess(true));
+        inp.addEventListener('input', () => scheduleProcess(true));
     });
 
     zoomToggleBtn.addEventListener('click', () => {
