@@ -24,6 +24,7 @@
             --samsung-blue: #38bdf8;
             --samsung-indigo: #6366f1;
             --emerald-ok: #10b981;
+            --amber-warn: #f59e0b;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,7 +44,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: flex-start;
-            padding: 18px 12px 36px;
+            padding: 16px 12px 36px;
         }
 
         .studio-chassis {
@@ -54,7 +55,7 @@
             -webkit-backdrop-filter: blur(22px);
             border: 1px solid var(--border-titanium);
             border-radius: 28px;
-            padding: 22px;
+            padding: 20px;
             box-shadow:
                 0 30px 70px -15px rgba(0, 0, 0, 0.88),
                 inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -66,8 +67,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 14px;
-            margin-bottom: 18px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.07);
             gap: 8px;
             flex-wrap: wrap;
@@ -117,24 +118,273 @@
             cursor: pointer;
         }
 
-        .header { text-align: center; margin-bottom: 20px; }
+        .main-module-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(9, 9, 13, 0.85);
+            padding: 6px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            margin-bottom: 18px;
+        }
+
+        .module-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            padding: 10px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: all 0.2s ease;
+        }
+
+        .module-tab-btn strong { font-size: 0.82rem; font-weight: 700; }
+        .module-tab-btn span { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; opacity: 0.75; }
+
+        .module-tab-btn.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.14));
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+        .module-tab-btn.active span { color: #7dd3fc; opacity: 1; }
+
+        .module-view { display: none; }
+        .module-view.active { display: block; animation: revealStudio 0.3s ease; }
+
+        .header { text-align: center; margin-bottom: 18px; }
 
         h1 {
-            font-size: 1.68rem;
+            font-size: 1.56rem;
             font-weight: 800;
             letter-spacing: -0.03em;
             background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .subtitle {
             color: var(--text-secondary);
-            font-size: 0.86rem;
-            line-height: 1.45;
+            font-size: 0.83rem;
+            line-height: 1.42;
             max-width: 500px;
             margin: 0 auto;
+        }
+
+        .dual-upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 480px) { .dual-upload-grid { grid-template-columns: 1fr; } }
+
+        .upload-card {
+            background: var(--bg-elevated);
+            border: 1.5px dashed rgba(148, 163, 184, 0.3);
+            border-radius: 16px;
+            padding: 15px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .upload-card:hover { border-color: var(--samsung-blue); }
+        .upload-card.loaded {
+            border-style: solid;
+            border-color: var(--emerald-ok);
+            background: rgba(16, 185, 129, 0.08);
+        }
+        .upload-card strong { font-size: 0.83rem; color: #f8fafc; }
+        .upload-card span { font-size: 0.72rem; color: var(--text-secondary); }
+        .upload-card small { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: #7dd3fc; }
+
+        .toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mode-group {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-input);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-size: 0.71rem;
+            font-weight: 600;
+            padding: 6px 8px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+        .tool-btn.active {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: var(--samsung-blue);
+            color: #ffffff;
+        }
+
+        .action-mini-group { display: flex; gap: 6px; }
+        .mini-btn {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.69rem;
+            padding: 6px 9px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+        .mini-btn.active {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: var(--amber-warn);
+            color: #fde68a;
+        }
+
+        .canvas-stage {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            margin-bottom: 12px;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #displayCanvas {
+            display: block;
+            max-width: 100%;
+            max-height: 440px;
+            width: auto;
+            height: auto;
+            cursor: crosshair;
+        }
+
+        .brush-cursor-ring {
+            position: absolute;
+            border: 2px solid #38bdf8;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+
+        .clone-source-marker {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #10b981;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #10b981;
+            font-weight: 800;
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        .clone-hint-banner {
+            display: none;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+            font-size: 0.74rem;
+            padding: 8px 11px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-box {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 12px;
+        }
+
+        .panel-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 480px) { .control-grid-2 { grid-template-columns: 1fr; } }
+
+        .slider-item label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .slider-item label span:last-child { font-family: 'JetBrains Mono', monospace; color: #7dd3fc; font-weight: 600; }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 8px;
+            margin-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.77rem;
+            color: #e2e8f0;
+            gap: 10px;
+        }
+
+        .btn-send-isp {
+            width: 100%;
+            background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px -6px rgba(56, 189, 248, 0.45);
+            margin-bottom: 8px;
         }
 
         .drop-zone {
@@ -143,7 +393,7 @@
             background: radial-gradient(circle at center, rgba(56, 189, 248, 0.07) 0%, rgba(18, 18, 24, 0.92) 100%);
             border: 1.5px dashed rgba(148, 163, 184, 0.28);
             border-radius: 20px;
-            padding: 42px 20px;
+            padding: 40px 20px;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -172,8 +422,8 @@
         .rc-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
 
         .lens-ring {
-            width: 62px;
-            height: 62px;
+            width: 60px;
+            height: 60px;
             margin: 0 auto 14px;
             border-radius: 50%;
             background: conic-gradient(from 45deg, #1e293b, #38bdf8, #1e293b, #6366f1, #1e293b);
@@ -194,14 +444,14 @@
             color: #7dd3fc;
         }
 
-        .drop-title { font-weight: 700; font-size: 1.04rem; margin-bottom: 6px; color: #f8fafc; }
-        .drop-hint { color: var(--text-secondary); font-size: 0.8rem; }
+        .drop-title { font-weight: 700; font-size: 1.02rem; margin-bottom: 6px; color: #f8fafc; }
+        .drop-hint { color: var(--text-secondary); font-size: 0.79rem; }
 
-        .spec-chips { display: flex; justify-content: center; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+        .spec-chips { display: flex; justify-content: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
 
         .spec-chip {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.66rem;
+            font-size: 0.65rem;
             color: #94a3b8;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -213,7 +463,7 @@
 
         .processing-overlay {
             display: none;
-            padding: 46px 20px;
+            padding: 44px 20px;
             text-align: center;
             background: var(--bg-elevated);
             border-radius: 20px;
@@ -237,7 +487,7 @@
         }
 
         .spinner {
-            width: 40px; height: 40px;
+            width: 38px; height: 38px;
             border: 3px solid rgba(56, 189, 248, 0.15);
             border-top-color: var(--samsung-blue);
             border-radius: 50%;
@@ -357,11 +607,7 @@
             align-items: center;
         }
 
-        #histCanvas {
-            width: 84px;
-            height: 28px;
-            display: block;
-        }
+        #histCanvas { width: 84px; height: 28px; display: block; }
 
         .audit-panel {
             display: none;
@@ -743,7 +989,7 @@
     <div class="hud-topbar">
         <div class="brand-pill">
             <span class="live-dot"></span>
-            GALAXY S26 ULTRA · AUTO ISP
+            GALAXY S26 ULTRA · SUITE PROVISUAL
         </div>
         <div class="hud-actions">
             <span class="sensor-spec" id="hudLensSpec">23mm f/1.7</span>
@@ -751,280 +997,400 @@
         </div>
     </div>
 
-    <div class="header">
-        <h1>ProVisual Optical Studio</h1>
-        <p class="subtitle">Reconstrucción de <strong style="color:#cbd5e1;">micro-textura orgánica</strong>, sensor <strong style="color:#cbd5e1;">ISOCELL RGGB</strong> y metadatos <strong style="color:#cbd5e1;">EXIF JEITA</strong>.</p>
+    <div class="main-module-tabs">
+        <button class="module-tab-btn" id="tabRestoreBtn" data-target="viewRestore">
+            <strong>1. Restaurador Zonas</strong>
+            <span>Restaurar / Clonar / Suavizar</span>
+        </button>
+        <button class="module-tab-btn active" id="tabStudioBtn" data-target="viewStudio">
+            <strong>2. Estudio Óptico EXIF</strong>
+            <span>Poros Blue-Noise + SM-S948B</span>
+        </button>
     </div>
 
-    <label class="drop-zone" id="dropZone">
-        <span class="reticle-corner rc-tl"></span>
-        <span class="reticle-corner rc-tr"></span>
-        <span class="reticle-corner rc-bl"></span>
-        <span class="reticle-corner rc-br"></span>
+    <!-- ===================================================================== -->
+    <!-- APARTADO 1: RESTAURADOR Y CLONADOR DE ZONAS                           -->
+    <!-- ===================================================================== -->
+    <div class="module-view" id="viewRestore">
+        <div class="header">
+            <h1>Restaurador y Clonador Local</h1>
+            <p class="subtitle">Recupera zonas desde tu foto real, clona texturas limpias dentro de la misma imagen o difumina bordes artificiales antes del Estudio Óptico.</p>
+        </div>
 
-        <div class="lens-ring">
-            <div class="lens-inner">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <div class="dual-upload-grid">
+            <label class="upload-card" id="editedCard">
+                <strong>1. Imagen a Corregir (Base)</strong>
+                <span>Cualquier foto o generación</span>
+                <small id="editedStatus">Toca para cargar</small>
+                <input type="file" id="editedInput" accept="image/*">
+            </label>
+
+            <label class="upload-card" id="realCard">
+                <strong>2. Foto Real Base (Opcional)</strong>
+                <span>Solo si tienes foto original sin editar</span>
+                <small id="realStatus">Toca para cargar</small>
+                <input type="file" id="realInput" accept="image/*">
+            </label>
+        </div>
+
+        <div id="editorWorkspace" style="display:none;">
+            <div class="toolbar-row">
+                <div class="mode-group">
+                    <button class="tool-btn active" data-mode="restore">Restaurar Real</button>
+                    <button class="tool-btn" data-mode="clone">Clonar Textura</button>
+                    <button class="tool-btn" data-mode="soften">Suavizar Borde</button>
+                    <button class="tool-btn" data-mode="erase">Borrar Trazo</button>
+                </div>
+                <div class="action-mini-group">
+                    <button class="mini-btn" id="undoBtn">Deshacer</button>
+                    <button class="mini-btn" id="peekOrigBtn">Ver Base</button>
+                </div>
             </div>
-        </div>
-        <div class="drop-title">Cargar o pegar fotografía (Ctrl+V)</div>
-        <div class="drop-hint">Micro-Textura Anti-Suavizado · Proporción 9:16 / 3:4 · EXIF Verificado</div>
 
-        <div class="spec-chips">
-            <span class="spec-chip">MICRO-TEXTURA HF</span>
-            <span class="spec-chip">EXIF JEITA VÁLIDO</span>
-            <span class="spec-chip">9:16 / 3:4 NATIVO</span>
-            <span class="spec-chip">MAKERNOTE + IFD1</span>
-        </div>
-        <input type="file" id="imageInput" accept="image/*" multiple>
-    </label>
+            <div class="clone-hint-banner" id="cloneHintBanner">
+                <span id="cloneHintText">1° Toca una zona limpia para fijar el punto origen (+) y 2° pinta sobre el defecto.</span>
+                <button class="mini-btn" id="resetCloneSrcBtn">Cambiar Origen</button>
+            </div>
 
-    <div class="processing-overlay" id="processingOverlay">
-        <div class="scan-beam"></div>
-        <div class="spinner"></div>
-        <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Reconstruyendo micro-textura y lectura ISOCELL...</div>
-        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Rompiendo uniformidad sintética en piel, tejidos y bordes</div>
+            <div class="canvas-stage" id="canvasStage">
+                <canvas id="displayCanvas"></canvas>
+                <div class="brush-cursor-ring" id="cursorRing"></div>
+                <div class="clone-source-marker" id="cloneSourceMarker">+</div>
+            </div>
+
+            <div class="panel-box">
+                <div class="panel-title">
+                    <span>Ajustes del Pincel</span>
+                    <span id="activeModeLabel" style="color:#38bdf8;">Restaurando píxeles reales</span>
+                </div>
+                <div class="control-grid-2">
+                    <div class="slider-item">
+                        <label><span>Tamaño del pincel</span><span id="sizeVal">42 px</span></label>
+                        <input type="range" id="brushSize" min="8" max="160" value="42">
+                    </div>
+                    <div class="slider-item">
+                        <label><span>Suavizado de borde (Feather)</span><span id="featherVal">65%</span></label>
+                        <input type="range" id="brushFeather" min="10" max="100" value="65">
+                    </div>
+                </div>
+                <div class="toggle-row">
+                    <span>Igualar luz y color de la foto real con la editada</span>
+                    <input type="checkbox" id="colorMatchCheck" checked style="width:18px; height:18px; accent-color:#38bdf8;">
+                </div>
+            </div>
+
+            <div class="panel-box" id="alignPanel" style="display:none;">
+                <div class="panel-title">
+                    <span>Alineación de Capa Real (Si se movió el encuadre)</span>
+                    <button class="mini-btn" id="resetAlignBtn">Centrar</button>
+                </div>
+                <div class="control-grid-2">
+                    <div class="slider-item">
+                        <label><span>Horizontal (X)</span><span id="offsetXVal">0 px</span></label>
+                        <input type="range" id="offsetX" min="-150" max="150" value="0">
+                    </div>
+                    <div class="slider-item">
+                        <label><span>Vertical (Y)</span><span id="offsetYVal">0 px</span></label>
+                        <input type="range" id="offsetY" min="-150" max="150" value="0">
+                    </div>
+                </div>
+                <div class="slider-item" style="margin-top:10px;">
+                    <label><span>Escala capa real</span><span id="scaleVal">100.0%</span></label>
+                    <input type="range" id="scaleReal" min="900" max="1100" value="1000">
+                </div>
+            </div>
+
+            <button class="btn-send-isp" id="sendToStudioBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <span>Enviar Directo al Estudio Óptico S26 →</span>
+            </button>
+
+            <button class="btn-copy-clip" id="exportPngBtn" style="width:100%;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Guardar Copia PNG Limpia</span>
+            </button>
+        </div>
     </div>
 
-    <div id="workspace">
-        <div class="batch-bar" id="batchBar">
-            <div class="batch-header">
-                <span id="batchCountLabel">Lote activo: 2 fotos</span>
-                <span style="font-family:'JetBrains Mono',monospace; font-size:0.68rem;">Toca para ver</span>
-            </div>
-            <div class="batch-thumbs" id="batchThumbs"></div>
+    <!-- ===================================================================== -->
+    <!-- APARTADO 2: PROVISUAL OPTICAL STUDIO + EXIF SM-S948B                  -->
+    <!-- ===================================================================== -->
+    <div class="module-view active" id="viewStudio">
+        <div class="header">
+            <h1>ProVisual Optical Studio</h1>
+            <p class="subtitle">Reconstrucción de <strong style="color:#cbd5e1;">poros estocásticos</strong>, protección de <strong style="color:#cbd5e1;">vello natural</strong> y metadatos <strong style="color:#cbd5e1;">EXIF SM-S948B</strong>.</p>
         </div>
 
-        <div class="telemetry-card">
-            <div class="telemetry-top">
-                <div class="status-badge">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span id="fileMetaInfo">20261129_185900.jpg</span>
-                </div>
-                <div class="top-mini-btns">
-                    <button class="mini-action-btn" id="toggleAuditBtn">Auditoría EXIF</button>
-                    <button class="mini-action-btn" id="changePhotoBtn">+ Fotos</button>
-                </div>
-            </div>
-            <div class="telemetry-bottom-row">
-                <div class="exif-grid">
-                    <span class="exif-chip highlight">samsung SM-S948B</span>
-                    <span class="exif-chip" id="exifLensTag">23mm · f/1.7</span>
-                    <span class="exif-chip" id="exifIsoTag">ISO 160</span>
-                    <span class="exif-chip" id="exifShutterTag">1/100s</span>
-                    <span class="exif-chip" id="exifResTag">2160×3840</span>
-                    <span class="exif-chip" id="exifAwbTag">AWB Auto</span>
-                </div>
-                <div class="hist-box" title="Histograma RGB en tiempo real">
-                    <canvas id="histCanvas" width="84" height="28"></canvas>
+        <label class="drop-zone" id="dropZone">
+            <span class="reticle-corner rc-tl"></span>
+            <span class="reticle-corner rc-tr"></span>
+            <span class="reticle-corner rc-bl"></span>
+            <span class="reticle-corner rc-br"></span>
+
+            <div class="lens-ring">
+                <div class="lens-inner">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 </div>
             </div>
+            <div class="drop-title">Cargar o pegar fotografía (Ctrl+V)</div>
+            <div class="drop-hint">Poros Estocásticos · Protección de Vello · Proporción 9:16 / 3:4 · EXIF</div>
+
+            <div class="spec-chips">
+                <span class="spec-chip">POROS BLUE-NOISE</span>
+                <span class="spec-chip">PROTECCIÓN HEBRAS</span>
+                <span class="spec-chip">9:16 / 3:4 NATIVO</span>
+                <span class="spec-chip">EXIF SM-S948B</span>
+            </div>
+            <input type="file" id="imageInput" accept="image/*" multiple>
+        </label>
+
+        <div class="processing-overlay" id="processingOverlay">
+            <div class="scan-beam"></div>
+            <div class="spinner"></div>
+            <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Reconstruyendo poros estocásticos y lectura ISOCELL...</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Rompiendo suavizado en piel y protegiendo hebras naturales</div>
         </div>
 
-        <div class="audit-panel" id="auditPanel">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong style="color:#7dd3fc; font-size:0.78rem;">AUDITORÍA FORENSE DE METADATOS</strong>
-                <span style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:#64748b;">Verificación Binaria</span>
-            </div>
-            <div class="audit-grid">
-                <div class="audit-col">
-                    <div class="audit-col-title tag-warn">Archivo Original</div>
-                    <ul class="audit-list" id="auditBeforeList"></ul>
+        <div id="workspace">
+            <div class="batch-bar" id="batchBar">
+                <div class="batch-header">
+                    <span id="batchCountLabel">Lote activo: 2 fotos</span>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.68rem;">Toca para ver</span>
                 </div>
-                <div class="audit-col">
-                    <div class="audit-col-title tag-clean">Archivo S26 Ultra</div>
-                    <ul class="audit-list" id="auditAfterList"></ul>
+                <div class="batch-thumbs" id="batchThumbs"></div>
+            </div>
+
+            <div class="telemetry-card">
+                <div class="telemetry-top">
+                    <div class="status-badge">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span id="fileMetaInfo">20261130_205000.jpg</span>
+                    </div>
+                    <div class="top-mini-btns">
+                        <button class="mini-action-btn" id="toggleAuditBtn">Auditoría EXIF</button>
+                        <button class="mini-action-btn" id="changePhotoBtn">+ Fotos</button>
+                    </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="viewfinder-frame" id="compareWrapper">
-            <img id="afterImg" alt="Resultado S26 Ultra">
-            <div class="img-before-overlay" id="beforeOverlay">
-                <img id="beforeImg" alt="Original">
-            </div>
-            <div class="grid-overlay"></div>
-            <span class="vf-badge vf-before">ORIGINAL</span>
-            <span class="vf-badge vf-after" id="afterBadge">S26 ULTRA · 9:16</span>
-            <div class="compare-slider-line" id="sliderLine">
-                <div class="compare-handle">⇄</div>
-            </div>
-        </div>
-
-        <div class="vf-tools-bar">
-            <div class="lens-dock">
-                <button class="lens-pill-btn" data-lens="uw">0.6x</button>
-                <button class="lens-pill-btn active" data-lens="wide">1x</button>
-                <button class="lens-pill-btn" data-lens="tele3">3x</button>
-                <button class="lens-pill-btn" data-lens="tele5">5x</button>
-            </div>
-            <div class="inspect-tools">
-                <button class="inspect-btn" id="zoomToggleBtn">Lupa 2x</button>
-                <button class="inspect-btn" id="holdOrigBtn">Ver Original</button>
-            </div>
-        </div>
-
-        <div class="control-section">
-            <div class="section-header-row">
-                <span class="section-label">Proporción y Resolución Samsung</span>
-                <span class="section-hint" id="resDecisionHint">Ajuste nativo automático</span>
-            </div>
-            <div class="selector-grid-4">
-                <button class="pro-btn res-btn active" data-res="auto">
-                    <span>Auto Nativo</span>
-                    <small id="autoResTag">9:16 / 3:4</small>
-                </button>
-                <button class="pro-btn res-btn" data-res="ratio916">
-                    <span>9:16 UHD</span>
-                    <small>2160×3840</small>
-                </button>
-                <button class="pro-btn res-btn" data-res="ratio34">
-                    <span>3:4 12MP</span>
-                    <small>3000×4000</small>
-                </button>
-                <button class="pro-btn res-btn" data-res="original">
-                    <span>Sin Recorte</span>
-                    <small id="origResTag">1:1</small>
-                </button>
-            </div>
-        </div>
-
-        <div class="control-section">
-            <div class="section-header-row">
-                <span class="section-label">Óptica y Luz Ambiente</span>
-                <span class="section-hint" id="opticsDecisionHint">Calibración automática de escena</span>
-            </div>
-            <div class="selector-grid-4">
-                <button class="pro-btn preset-btn active" data-preset="direct">
-                    <span>Auto IA</span>
-                    <small id="autoOpticsTag">Escena Auto</small>
-                </button>
-                <button class="pro-btn preset-btn" data-preset="dia">
-                    <span>Luz Día</span>
-                    <small>ISO 50</small>
-                </button>
-                <button class="pro-btn preset-btn" data-preset="espejo">
-                    <span>Espejo / Casa</span>
-                    <small>ISO 200</small>
-                </button>
-                <button class="pro-btn preset-btn" data-preset="interior">
-                    <span>Noche</span>
-                    <small>ISO 640</small>
-                </button>
-            </div>
-        </div>
-
-        <button class="accordion-btn" id="metaToggle">
-            <span style="display:flex; align-items:center; gap:8px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                Fecha, Hora y Ubicación GPS (EXIF)
-            </span>
-            <span id="metaArrow">▼</span>
-        </button>
-
-        <div class="accordion-panel" id="metaPanel">
-            <div class="meta-form-grid">
-                <div class="field-box">
-                    <label for="exifDateTimeInput">Fecha y Hora de captura</label>
-                    <input type="datetime-local" id="exifDateTimeInput" class="studio-input">
-                </div>
-                <div class="field-box">
-                    <label for="gpsPresetSelect">Etiqueta GPS en EXIF</label>
-                    <select id="gpsPresetSelect" class="studio-select">
-                        <option value="none">Sin ubicación (Privado)</option>
-                        <option value="tafi">Tafí Viejo, Tucumán</option>
-                        <option value="smt">San Miguel de Tucumán</option>
-                        <option value="bsas">Buenos Aires, AR</option>
-                        <option value="manila">Manila, PH</option>
-                        <option value="seattle">Seattle, US</option>
-                    </select>
+                <div class="telemetry-bottom-row">
+                    <div class="exif-grid">
+                        <span class="exif-chip highlight">samsung SM-S948B</span>
+                        <span class="exif-chip" id="exifLensTag">23mm · f/1.7</span>
+                        <span class="exif-chip" id="exifIsoTag">ISO 160</span>
+                        <span class="exif-chip" id="exifShutterTag">1/100s</span>
+                        <span class="exif-chip" id="exifResTag">2160×3840</span>
+                        <span class="exif-chip" id="exifAwbTag">AWB Auto</span>
+                    </div>
+                    <div class="hist-box" title="Histograma RGB en tiempo real">
+                        <canvas id="histCanvas" width="84" height="28"></canvas>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <button class="accordion-btn" id="manualToggle">
-            <span style="display:flex; align-items:center; gap:8px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-                Ajuste manual fino (Solo si quieres modificar el Auto)
-            </span>
-            <span id="toggleArrow">▼</span>
-        </button>
-
-        <div class="accordion-panel" id="manualControls">
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Caída óptica de borde (Apertura f/1.7)</span>
-                    <span id="dofVal">18%</span>
+            <div class="audit-panel" id="auditPanel">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="color:#7dd3fc; font-size:0.78rem;">AUDITORÍA FORENSE DE METADATOS</strong>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:#64748b;">Verificación Binaria</span>
                 </div>
-                <input type="range" id="dofSlider" min="0" max="50" value="18">
+                <div class="audit-grid">
+                    <div class="audit-col">
+                        <div class="audit-col-title tag-warn">Archivo Original</div>
+                        <ul class="audit-list" id="auditBeforeList"></ul>
+                    </div>
+                    <div class="audit-col">
+                        <div class="audit-col-title tag-clean">Archivo S26 Ultra</div>
+                        <ul class="audit-list" id="auditAfterList"></ul>
+                    </div>
+                </div>
             </div>
 
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Balance de blancos (Temperatura Kelvin)</span>
-                    <span id="tempVal">0 K</span>
+            <div class="viewfinder-frame" id="compareWrapper">
+                <img id="afterImg" alt="Resultado S26 Ultra">
+                <div class="img-before-overlay" id="beforeOverlay">
+                    <img id="beforeImg" alt="Original">
                 </div>
-                <input type="range" id="tempSlider" min="-20" max="20" value="0">
+                <div class="grid-overlay"></div>
+                <span class="vf-badge vf-before">ORIGINAL</span>
+                <span class="vf-badge vf-after" id="afterBadge">S26 ULTRA · 9:16</span>
+                <div class="compare-slider-line" id="sliderLine">
+                    <div class="compare-handle">⇄</div>
+                </div>
             </div>
 
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Micro-textura orgánica (Piel, vello y tela)</span>
-                    <span id="skinVal">26%</span>
+            <div class="vf-tools-bar">
+                <div class="lens-dock">
+                    <button class="lens-pill-btn" data-lens="uw">0.6x</button>
+                    <button class="lens-pill-btn active" data-lens="wide">1x</button>
+                    <button class="lens-pill-btn" data-lens="tele3">3x</button>
+                    <button class="lens-pill-btn" data-lens="tele5">5x</button>
                 </div>
-                <input type="range" id="skinSlider" min="0" max="60" value="26">
+                <div class="inspect-tools">
+                    <button class="inspect-btn" id="zoomToggleBtn">Lupa 2x</button>
+                    <button class="inspect-btn" id="holdOrigBtn">Ver Original</button>
+                </div>
             </div>
 
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Ruido térmico CMOS + RGGB PRNU</span>
-                    <span id="grainVal">11</span>
+            <div class="control-section">
+                <div class="section-header-row">
+                    <span class="section-label">Proporción y Resolución Samsung</span>
+                    <span class="section-hint" id="resDecisionHint">Ajuste nativo automático</span>
                 </div>
-                <input type="range" id="grainSlider" min="0" max="30" value="11">
+                <div class="selector-grid-4">
+                    <button class="pro-btn res-btn active" data-res="auto">
+                        <span>Auto Nativo</span>
+                        <small id="autoResTag">9:16 / 3:4</small>
+                    </button>
+                    <button class="pro-btn res-btn" data-res="ratio916">
+                        <span>9:16 UHD</span>
+                        <small>2160×3840</small>
+                    </button>
+                    <button class="pro-btn res-btn" data-res="ratio34">
+                        <span>3:4 12MP</span>
+                        <small>3000×4000</small>
+                    </button>
+                    <button class="pro-btn res-btn" data-res="original">
+                        <span>Sin Recorte</span>
+                        <small id="origResTag">1:1</small>
+                    </button>
+                </div>
             </div>
 
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Acutancia fina ISP (Sin halos)</span>
-                    <span id="sharpVal">15%</span>
+            <div class="control-section">
+                <div class="section-header-row">
+                    <span class="section-label">Óptica y Luz Ambiente</span>
+                    <span class="section-hint" id="opticsDecisionHint">Calibración automática de escena</span>
                 </div>
-                <input type="range" id="sharpSlider" min="0" max="60" value="15">
+                <div class="selector-grid-4">
+                    <button class="pro-btn preset-btn active" data-preset="direct">
+                        <span>Auto IA</span>
+                        <small id="autoOpticsTag">Escena Auto</small>
+                    </button>
+                    <button class="pro-btn preset-btn" data-preset="dia">
+                        <span>Luz Día</span>
+                        <small>ISO 50</small>
+                    </button>
+                    <button class="pro-btn preset-btn" data-preset="espejo">
+                        <span>Espejo / Casa</span>
+                        <small>ISO 200</small>
+                    </button>
+                    <button class="pro-btn preset-btn" data-preset="interior">
+                        <span>Noche</span>
+                        <small>ISO 640</small>
+                    </button>
+                </div>
             </div>
 
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Curva HDR (0% = Tono original)</span>
-                    <span id="hdrVal">4%</span>
-                </div>
-                <input type="range" id="hdrSlider" min="0" max="40" value="4">
-            </div>
-        </div>
-
-        <div class="cta-stack">
-            <button class="btn-download" id="downloadBtn">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="downloadBtnText">Descargar Foto S26 Ultra (Auto)</span>
+            <button class="accordion-btn" id="metaToggle">
+                <span style="display:flex; align-items:center; gap:8px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Fecha, Hora y Ubicación GPS (EXIF)
+                </span>
+                <span id="metaArrow">▼</span>
             </button>
-            <div class="secondary-cta-row">
-                <button class="btn-copy-clip" id="copyClipBtn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <span id="copyClipText">Copiar Imagen</span>
+
+            <div class="accordion-panel" id="metaPanel">
+                <div class="meta-form-grid">
+                    <div class="field-box">
+                        <label for="exifDateTimeInput">Fecha y Hora de captura</label>
+                        <input type="datetime-local" id="exifDateTimeInput" class="studio-input">
+                    </div>
+                    <div class="field-box">
+                        <label for="gpsPresetSelect">Etiqueta GPS en EXIF</label>
+                        <select id="gpsPresetSelect" class="studio-select">
+                            <option value="none">Sin ubicación (Privado)</option>
+                            <option value="tafi">Tafí Viejo, Tucumán</option>
+                            <option value="smt">San Miguel de Tucumán</option>
+                            <option value="bsas">Buenos Aires, AR</option>
+                            <option value="manila">Manila, PH</option>
+                            <option value="seattle">Seattle, US</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button class="accordion-btn" id="manualToggle">
+                <span style="display:flex; align-items:center; gap:8px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                    Ajuste manual fino (Solo si quieres modificar el Auto)
+                </span>
+                <span id="toggleArrow">▼</span>
+            </button>
+
+            <div class="accordion-panel" id="manualControls">
+                <div class="control-group">
+                    <div class="control-header">
+                        <span>Caída óptica de borde (Apertura f/1.7)</span>
+                        <span id="dofVal">16%</span>
+                    </div>
+                    <input type="range" id="dofSlider" min="0" max="50" value="16">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span>Balance de blancos (Temperatura Kelvin)</span>
+                        <span id="tempVal">0 K</span>
+                    </div>
+                    <input type="range" id="tempSlider" min="-20" max="20" value="0">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span>Poros estocásticos y micro-relieve de piel</span>
+                        <span id="skinVal">24%</span>
+                    </div>
+                    <input type="range" id="skinSlider" min="0" max="60" value="24">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span>Ruido térmico CMOS + RGGB PRNU</span>
+                        <span id="grainVal">10</span>
+                    </div>
+                    <input type="range" id="grainSlider" min="0" max="30" value="10">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span>Acutancia óptica ISP (Protege hebras)</span>
+                        <span id="sharpVal">7%</span>
+                    </div>
+                    <input type="range" id="sharpSlider" min="0" max="60" value="7">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span>Curva HDR (0% = Densidad original)</span>
+                        <span id="hdrVal">0%</span>
+                    </div>
+                    <input type="range" id="hdrSlider" min="0" max="40" value="0">
+                </div>
+            </div>
+
+            <div class="cta-stack">
+                <button class="btn-download" id="downloadBtn">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span id="downloadBtnText">Descargar Foto S26 Ultra (Auto)</span>
                 </button>
-                <button class="btn-share" id="shareBtn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                    <span>Compartir / Galería</span>
+                <div class="secondary-cta-row">
+                    <button class="btn-copy-clip" id="copyClipBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span id="copyClipText">Copiar Imagen</span>
+                    </button>
+                    <button class="btn-share" id="shareBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        <span>Compartir / Galería</span>
+                    </button>
+                </div>
+                <button class="btn-batch-zip" id="downloadZipBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    <span id="zipBtnText">Descargar Lote en ZIP</span>
                 </button>
             </div>
-            <button class="btn-batch-zip" id="downloadZipBtn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                <span id="zipBtnText">Descargar Lote en ZIP</span>
-            </button>
         </div>
     </div>
 
     <div class="footer-bar">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>100% Local · Micro-Textura Orgánica + EXIF JEITA Verificado · SM-S948B</span>
+        <span>100% Local · Restaurador/Clonador + Poros Blue-Noise + EXIF SM-S948B</span>
     </div>
 </div>
 
@@ -1064,6 +1430,519 @@
         installPwaBtn.style.display = 'none';
     });
 
+    /* =========================================================================
+       CAMBIO DE PESTAÑAS ENTRE APARTADO 1 Y APARTADO 2
+       ========================================================================= */
+    const tabBtns = document.querySelectorAll('.module-tab-btn');
+    const moduleViews = document.querySelectorAll('.module-view');
+
+    function switchModuleTab(targetId) {
+        tabBtns.forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+        moduleViews.forEach(v => v.classList.toggle('active', v.id === targetId));
+    }
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchModuleTab(btn.dataset.target));
+    });
+
+    /* =========================================================================
+       LÓGICA APARTADO 1: RESTAURADOR, CLONADOR Y SUAVIZADOR DE ZONAS
+       ========================================================================= */
+    const editedInput = document.getElementById('editedInput');
+    const realInput = document.getElementById('realInput');
+    const editedCard = document.getElementById('editedCard');
+    const realCard = document.getElementById('realCard');
+    const editedStatus = document.getElementById('editedStatus');
+    const realStatus = document.getElementById('realStatus');
+    const editorWorkspace = document.getElementById('editorWorkspace');
+    const alignPanel = document.getElementById('alignPanel');
+
+    const displayCanvas = document.getElementById('displayCanvas');
+    const dCtx = displayCanvas.getContext('2d', { willReadFrequently: true });
+    const canvasStage = document.getElementById('canvasStage');
+    const cursorRing = document.getElementById('cursorRing');
+    const cloneSourceMarker = document.getElementById('cloneSourceMarker');
+    const cloneHintBanner = document.getElementById('cloneHintBanner');
+    const cloneHintText = document.getElementById('cloneHintText');
+    const resetCloneSrcBtn = document.getElementById('resetCloneSrcBtn');
+
+    const toolBtns = document.querySelectorAll('.tool-btn');
+    const activeModeLabel = document.getElementById('activeModeLabel');
+    const undoBtn = document.getElementById('undoBtn');
+    const peekOrigBtn = document.getElementById('peekOrigBtn');
+    const exportPngBtn = document.getElementById('exportPngBtn');
+    const sendToStudioBtn = document.getElementById('sendToStudioBtn');
+
+    const brushSizeInput = document.getElementById('brushSize');
+    const brushFeatherInput = document.getElementById('brushFeather');
+    const sizeVal = document.getElementById('sizeVal');
+    const featherVal = document.getElementById('featherVal');
+    const colorMatchCheck = document.getElementById('colorMatchCheck');
+
+    const offsetXInput = document.getElementById('offsetX');
+    const offsetYInput = document.getElementById('offsetY');
+    const scaleRealInput = document.getElementById('scaleReal');
+    const offsetXVal = document.getElementById('offsetXVal');
+    const offsetYVal = document.getElementById('offsetYVal');
+    const scaleVal = document.getElementById('scaleVal');
+    const resetAlignBtn = document.getElementById('resetAlignBtn');
+
+    let editedImg = null;
+    let realImg = null;
+    let currentMode = 'restore';
+    let isDrawing = false;
+    let isPeeking = false;
+    let undoStack = [];
+
+    // Variables del modo Clonar Textura (Self-Clone)
+    let cloneSourcePt = null;
+    let cloneStrokeStartPt = null;
+
+    const baseCanvas = document.createElement('canvas');
+    const baseCtx = baseCanvas.getContext('2d', { willReadFrequently: true });
+
+    const realMatchedCanvas = document.createElement('canvas');
+    const realMatchedCtx = realMatchedCanvas.getContext('2d', { willReadFrequently: true });
+
+    const maskCanvas = document.createElement('canvas');
+    const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+    const cloneCanvas = document.createElement('canvas');
+    const cloneCtx = cloneCanvas.getContext('2d', { willReadFrequently: true });
+
+    const softenCanvas = document.createElement('canvas');
+    const softenCtx = softenCanvas.getContext('2d', { willReadFrequently: true });
+
+    function loadImageFromFile(file) {
+        return new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    editedInput.addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        editedImg = await loadImageFromFile(file);
+        editedCard.classList.add('loaded');
+        editedStatus.textContent = `✓ ${editedImg.width}×${editedImg.height}`;
+        initCanvases();
+        if (!realImg) {
+            setRestoreToolMode('clone');
+        }
+    });
+
+    realInput.addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        realImg = await loadImageFromFile(file);
+        realCard.classList.add('loaded');
+        realStatus.textContent = `✓ ${realImg.width}×${realImg.height}`;
+        if (editedImg) {
+            prepareRealMatchedLayer();
+            alignPanel.style.display = 'block';
+            setRestoreToolMode('restore');
+            renderComposite();
+        }
+    });
+
+    function initCanvases() {
+        if (!editedImg) return;
+        const w = editedImg.width;
+        const h = editedImg.height;
+
+        displayCanvas.width = w;
+        displayCanvas.height = h;
+        baseCanvas.width = w;
+        baseCanvas.height = h;
+        realMatchedCanvas.width = w;
+        realMatchedCanvas.height = h;
+        maskCanvas.width = w;
+        maskCanvas.height = h;
+        cloneCanvas.width = w;
+        cloneCanvas.height = h;
+        softenCanvas.width = w;
+        softenCanvas.height = h;
+
+        baseCtx.drawImage(editedImg, 0, 0, w, h);
+        maskCtx.clearRect(0, 0, w, h);
+        cloneCtx.clearRect(0, 0, w, h);
+        softenCtx.clearRect(0, 0, w, h);
+        undoStack = [];
+        cloneSourcePt = null;
+        cloneSourceMarker.style.display = 'none';
+
+        if (realImg) {
+            prepareRealMatchedLayer();
+            alignPanel.style.display = 'block';
+        }
+
+        editorWorkspace.style.display = 'block';
+        renderComposite();
+    }
+
+    function computeChannelStats(ctxTarget, w, h) {
+        const data = ctxTarget.getImageData(0, 0, w, h).data;
+        let rSum = 0, gSum = 0, bSum = 0;
+        let rSq = 0, gSq = 0, bSq = 0;
+        const step = 16;
+        let count = 0;
+
+        for (let i = 0; i < data.length; i += step) {
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            rSum += r; gSum += g; bSum += b;
+            rSq += r * r; gSq += g * g; bSq += b * b;
+            count++;
+        }
+
+        const rMean = rSum / count;
+        const gMean = gSum / count;
+        const bMean = bSum / count;
+
+        const rStd = Math.sqrt(Math.max(1, rSq / count - rMean * rMean));
+        const gStd = Math.sqrt(Math.max(1, gSq / count - gMean * gMean));
+        const bStd = Math.sqrt(Math.max(1, bSq / count - bMean * bMean));
+
+        return { rMean, gMean, bMean, rStd, gStd, bStd };
+    }
+
+    function prepareRealMatchedLayer() {
+        if (!editedImg || !realImg) return;
+        const w = baseCanvas.width;
+        const h = baseCanvas.height;
+
+        const ox = parseInt(offsetXInput.value, 10);
+        const oy = parseInt(offsetYInput.value, 10);
+        const sc = parseInt(scaleRealInput.value, 10) / 1000;
+
+        realMatchedCtx.clearRect(0, 0, w, h);
+        realMatchedCtx.save();
+        realMatchedCtx.translate(w / 2 + ox, h / 2 + oy);
+        realMatchedCtx.scale(sc, sc);
+        realMatchedCtx.drawImage(realImg, -w / 2, -h / 2, w, h);
+        realMatchedCtx.restore();
+
+        if (!colorMatchCheck.checked) return;
+
+        const targetStats = computeChannelStats(baseCtx, w, h);
+        const srcStats = computeChannelStats(realMatchedCtx, w, h);
+
+        const imgData = realMatchedCtx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        const rRatio = Math.min(1.35, Math.max(0.7, targetStats.rStd / srcStats.rStd));
+        const gRatio = Math.min(1.35, Math.max(0.7, targetStats.gStd / srcStats.gStd));
+        const bRatio = Math.min(1.35, Math.max(0.7, targetStats.bStd / srcStats.bStd));
+
+        for (let i = 0; i < d.length; i += 4) {
+            const nr = (d[i] - srcStats.rMean) * rRatio + targetStats.rMean;
+            const ng = (d[i + 1] - srcStats.gMean) * gRatio + targetStats.gMean;
+            const nb = (d[i + 2] - srcStats.bMean) * bRatio + targetStats.bMean;
+
+            d[i] = nr < 0 ? 0 : (nr > 255 ? 255 : nr);
+            d[i + 1] = ng < 0 ? 0 : (ng > 255 ? 255 : ng);
+            d[i + 2] = nb < 0 ? 0 : (nb > 255 ? 255 : nb);
+        }
+
+        realMatchedCtx.putImageData(imgData, 0, 0);
+    }
+
+    function renderComposite() {
+        if (!editedImg) return;
+        const w = baseCanvas.width;
+        const h = baseCanvas.height;
+
+        dCtx.clearRect(0, 0, w, h);
+        dCtx.drawImage(baseCanvas, 0, 0);
+
+        if (isPeeking) return;
+
+        // 1. Capa de texturas clonadas dentro de la misma foto
+        dCtx.drawImage(cloneCanvas, 0, 0);
+
+        // 2. Capa de suavizado de bordes
+        const blurTemp = document.createElement('canvas');
+        blurTemp.width = w;
+        blurTemp.height = h;
+        const bCtx = blurTemp.getContext('2d');
+        bCtx.filter = 'blur(2.2px)';
+        bCtx.drawImage(baseCanvas, 0, 0);
+        bCtx.filter = 'none';
+        bCtx.globalCompositeOperation = 'destination-in';
+        bCtx.drawImage(softenCanvas, 0, 0);
+        dCtx.drawImage(blurTemp, 0, 0);
+
+        // 3. Capa de restauración desde foto real
+        if (realImg) {
+            const restoreTemp = document.createElement('canvas');
+            restoreTemp.width = w;
+            restoreTemp.height = h;
+            const rCtx = restoreTemp.getContext('2d');
+            rCtx.drawImage(realMatchedCanvas, 0, 0);
+            rCtx.globalCompositeOperation = 'destination-in';
+            rCtx.drawImage(maskCanvas, 0, 0);
+            dCtx.drawImage(restoreTemp, 0, 0);
+        }
+    }
+
+    function saveUndoSnapshot() {
+        if (undoStack.length >= 12) undoStack.shift();
+        undoStack.push({
+            mask: maskCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height),
+            clone: cloneCtx.getImageData(0, 0, cloneCanvas.width, cloneCanvas.height),
+            soften: softenCtx.getImageData(0, 0, softenCanvas.width, softenCanvas.height)
+        });
+    }
+
+    undoBtn.addEventListener('click', () => {
+        if (!undoStack.length) return;
+        const prev = undoStack.pop();
+        maskCtx.putImageData(prev.mask, 0, 0);
+        cloneCtx.putImageData(prev.clone, 0, 0);
+        softenCtx.putImageData(prev.soften, 0, 0);
+        renderComposite();
+    });
+
+    function paintCloneStampAt(dstX, dstY) {
+        if (!cloneSourcePt || !cloneStrokeStartPt) return;
+        const radius = parseInt(brushSizeInput.value, 10) * (baseCanvas.width / displayCanvas.getBoundingClientRect().width);
+        const feather = parseInt(brushFeatherInput.value, 10) / 100;
+        const innerRadius = Math.max(1, radius * (1 - feather));
+
+        const dx = dstX - cloneStrokeStartPt.x;
+        const dy = dstY - cloneStrokeStartPt.y;
+        const srcX = cloneSourcePt.x + dx;
+        const srcY = cloneSourcePt.y + dy;
+
+        const patchSize = Math.ceil(radius * 2 + 4);
+        const patchCanvas = document.createElement('canvas');
+        patchCanvas.width = patchSize;
+        patchCanvas.height = patchSize;
+        const pCtx = patchCanvas.getContext('2d');
+
+        const half = patchSize / 2;
+        pCtx.drawImage(
+            baseCanvas,
+            srcX - half, srcY - half, patchSize, patchSize,
+            0, 0, patchSize, patchSize
+        );
+
+        pCtx.globalCompositeOperation = 'destination-in';
+        const grad = pCtx.createRadialGradient(half, half, innerRadius, half, half, radius);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        pCtx.fillStyle = grad;
+        pCtx.fillRect(0, 0, patchSize, patchSize);
+
+        cloneCtx.drawImage(patchCanvas, dstX - half, dstY - half);
+        renderComposite();
+    }
+
+    function paintAt(canvasX, canvasY) {
+        if (currentMode === 'clone') {
+            paintCloneStampAt(canvasX, canvasY);
+            return;
+        }
+
+        const radius = parseInt(brushSizeInput.value, 10) * (baseCanvas.width / displayCanvas.getBoundingClientRect().width);
+        const feather = parseInt(brushFeatherInput.value, 10) / 100;
+        const innerRadius = Math.max(1, radius * (1 - feather));
+
+        if (currentMode === 'erase') {
+            [maskCtx, cloneCtx, softenCtx].forEach(cTarget => {
+                cTarget.save();
+                cTarget.globalCompositeOperation = 'destination-out';
+                const g = cTarget.createRadialGradient(canvasX, canvasY, innerRadius, canvasX, canvasY, radius);
+                g.addColorStop(0, 'rgba(0,0,0,1)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                cTarget.fillStyle = g;
+                cTarget.beginPath();
+                cTarget.arc(canvasX, canvasY, radius, 0, Math.PI * 2);
+                cTarget.fill();
+                cTarget.restore();
+            });
+            renderComposite();
+            return;
+        }
+
+        const targetCtx = currentMode === 'soften' ? softenCtx : maskCtx;
+        targetCtx.save();
+        targetCtx.globalCompositeOperation = 'source-over';
+        const grad = targetCtx.createRadialGradient(canvasX, canvasY, innerRadius, canvasX, canvasY, radius);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        targetCtx.fillStyle = grad;
+        targetCtx.beginPath();
+        targetCtx.arc(canvasX, canvasY, radius, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+
+        renderComposite();
+    }
+
+    function getCanvasCoords(clientX, clientY) {
+        const rect = displayCanvas.getBoundingClientRect();
+        const stageRect = canvasStage.getBoundingClientRect();
+        const scaleX = displayCanvas.width / rect.width;
+        const scaleY = displayCanvas.height / rect.height;
+        return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY,
+            clientRelX: clientX - stageRect.left,
+            clientRelY: clientY - stageRect.top
+        };
+    }
+
+    function updateCursorRing(relX, relY) {
+        const size = parseInt(brushSizeInput.value, 10) * 2;
+        cursorRing.style.width = `${size}px`;
+        cursorRing.style.height = `${size}px`;
+        cursorRing.style.left = `${relX}px`;
+        cursorRing.style.top = `${relY}px`;
+        cursorRing.style.display = 'block';
+    }
+
+    displayCanvas.addEventListener('pointerdown', e => {
+        if (!editedImg) return;
+        const pt = getCanvasCoords(e.clientX, e.clientY);
+
+        if (currentMode === 'restore' && !realImg) {
+            alert('Para "Restaurar Real" carga la "2. Foto Real Base", o usa "Clonar Textura" si solo tienes una foto.');
+            return;
+        }
+
+        if (currentMode === 'clone' && !cloneSourcePt) {
+            cloneSourcePt = { x: pt.x, y: pt.y };
+            cloneSourceMarker.style.left = `${pt.clientRelX}px`;
+            cloneSourceMarker.style.top = `${pt.clientRelY}px`;
+            cloneSourceMarker.style.display = 'flex';
+            cloneHintText.textContent = 'Origen fijado (+). Ahora arrastra el dedo sobre el defecto para clonarlo.';
+            return;
+        }
+
+        if (currentMode === 'clone') {
+            cloneStrokeStartPt = { x: pt.x, y: pt.y };
+        }
+
+        isDrawing = true;
+        saveUndoSnapshot();
+        updateCursorRing(pt.clientRelX, pt.clientRelY);
+        paintAt(pt.x, pt.y);
+    });
+
+    window.addEventListener('pointermove', e => {
+        if (!isDrawing) return;
+        const pt = getCanvasCoords(e.clientX, e.clientY);
+        updateCursorRing(pt.clientRelX, pt.clientRelY);
+        paintAt(pt.x, pt.y);
+    });
+
+    window.addEventListener('pointerup', () => {
+        isDrawing = false;
+        cursorRing.style.display = 'none';
+    });
+
+    resetCloneSrcBtn.addEventListener('click', () => {
+        cloneSourcePt = null;
+        cloneSourceMarker.style.display = 'none';
+        cloneHintText.textContent = '1° Toca una zona limpia para fijar el punto origen (+) y 2° pinta sobre el defecto.';
+    });
+
+    function setRestoreToolMode(mode) {
+        currentMode = mode;
+        toolBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
+        cloneHintBanner.style.display = currentMode === 'clone' ? 'flex' : 'none';
+        if (currentMode !== 'clone') {
+            cloneSourceMarker.style.display = 'none';
+        } else if (cloneSourcePt) {
+            cloneSourceMarker.style.display = 'flex';
+        }
+
+        if (currentMode === 'restore') activeModeLabel.textContent = 'Restaurando píxeles reales';
+        if (currentMode === 'clone') activeModeLabel.textContent = 'Clonando textura de la misma foto';
+        if (currentMode === 'soften') activeModeLabel.textContent = 'Suavizando bordes artificiales';
+        if (currentMode === 'erase') activeModeLabel.textContent = 'Borrando trazos aplicados';
+    }
+
+    toolBtns.forEach(btn => {
+        btn.addEventListener('click', () => setRestoreToolMode(btn.dataset.mode));
+    });
+
+    brushSizeInput.addEventListener('input', () => { sizeVal.textContent = brushSizeInput.value + ' px'; });
+    brushFeatherInput.addEventListener('input', () => { featherVal.textContent = brushFeatherInput.value + '%'; });
+
+    [offsetXInput, offsetYInput, scaleRealInput, colorMatchCheck].forEach(el => {
+        el.addEventListener('input', () => {
+            offsetXVal.textContent = offsetXInput.value + ' px';
+            offsetYVal.textContent = offsetYInput.value + ' px';
+            scaleVal.textContent = (parseInt(scaleRealInput.value, 10) / 10).toFixed(1) + '%';
+            prepareRealMatchedLayer();
+            renderComposite();
+        });
+    });
+
+    resetAlignBtn.addEventListener('click', () => {
+        offsetXInput.value = 0;
+        offsetYInput.value = 0;
+        scaleRealInput.value = 1000;
+        offsetXVal.textContent = '0 px';
+        offsetYVal.textContent = '0 px';
+        scaleVal.textContent = '100.0%';
+        prepareRealMatchedLayer();
+        renderComposite();
+    });
+
+    ['mousedown', 'touchstart'].forEach(evt => {
+        peekOrigBtn.addEventListener(evt, e => {
+            e.preventDefault();
+            isPeeking = true;
+            peekOrigBtn.classList.add('active');
+            renderComposite();
+        }, { passive: false });
+    });
+
+    ['mouseup', 'mouseleave', 'touchend'].forEach(evt => {
+        peekOrigBtn.addEventListener(evt, () => {
+            isPeeking = false;
+            peekOrigBtn.classList.remove('active');
+            renderComposite();
+        });
+    });
+
+    exportPngBtn.addEventListener('click', () => {
+        if (!editedImg) return;
+        isPeeking = false;
+        renderComposite();
+        displayCanvas.toBlob(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Restaurada_PreISP_${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+        }, 'image/png');
+    });
+
+    sendToStudioBtn.addEventListener('click', () => {
+        if (!editedImg) return;
+        isPeeking = false;
+        renderComposite();
+        displayCanvas.toBlob(blob => {
+            const restoredFile = new File([blob], `Restaurada_${Date.now()}.png`, { type: 'image/png' });
+            switchModuleTab('viewStudio');
+            handleFiles([restoredFile]);
+        }, 'image/png');
+    });
+
+    /* =========================================================================
+       LÓGICA APARTADO 2: PROVISUAL OPTICAL STUDIO + EXIF SM-S948B
+       ========================================================================= */
     const dropZone = document.getElementById('dropZone');
     const imageInput = document.getElementById('imageInput');
     const processingOverlay = document.getElementById('processingOverlay');
@@ -1159,10 +2038,10 @@
     };
 
     const presets = {
-        direct:   { dof: 18, temp: 0, skin: 26, grain: 11, sharp: 15, hdr: 4, iso: 160, shutterDenom: 100,  isAuto: true  },
-        dia:      { dof: 14, temp: 2, skin: 20, grain: 8,  sharp: 16, hdr: 6, iso: 50,  shutterDenom: 1000, isAuto: false },
-        espejo:   { dof: 20, temp: 3, skin: 28, grain: 12, sharp: 14, hdr: 3, iso: 200, shutterDenom: 80,   isAuto: false },
-        interior: { dof: 24, temp: 4, skin: 32, grain: 17, sharp: 15, hdr: 5, iso: 640, shutterDenom: 40,   isAuto: false }
+        direct:   { dof: 16, temp: 0, skin: 24, grain: 10, sharp: 7, hdr: 0, iso: 160, shutterDenom: 100,  isAuto: true  },
+        dia:      { dof: 12, temp: 2, skin: 18, grain: 7,  sharp: 8, hdr: 2, iso: 50,  shutterDenom: 1000, isAuto: false },
+        espejo:   { dof: 18, temp: 2, skin: 25, grain: 11, sharp: 6, hdr: 0, iso: 200, shutterDenom: 80,   isAuto: false },
+        interior: { dof: 22, temp: 3, skin: 28, grain: 15, sharp: 6, hdr: 2, iso: 640, shutterDenom: 40,   isAuto: false }
     };
 
     let batchItems = [];
@@ -1668,7 +2547,10 @@
                 if (file) pastedFiles.push(file);
             }
         }
-        if (pastedFiles.length) handleFiles(pastedFiles);
+        if (pastedFiles.length) {
+            switchModuleTab('viewStudio');
+            handleFiles(pastedFiles);
+        }
     });
 
     changePhotoBtn.addEventListener('click', () => imageInput.click());
@@ -1750,7 +2632,7 @@
         processingOverlay.style.display = 'block';
         processingTitle.textContent = files.length > 1
             ? `Reconstruyendo lote de ${files.length} fotos en S26 Ultra...`
-            : 'Reconstruyendo micro-textura y lectura ISOCELL...';
+            : 'Reconstruyendo poros estocásticos y lectura ISOCELL...';
 
         setNowDateTimeInput();
         const baseDate = getSelectedDateObject();
@@ -1777,7 +2659,7 @@
                 auditLogs,
                 outputBlob: null,
                 fileName: formatSamsungFileName(baseDate, i),
-                sensorSeed: Math.random() * 100
+                sensorSeed: Math.floor(Math.random() * 100000) + 1337
             });
         }
 
@@ -1849,51 +2731,38 @@
         const warmthDiff = (avgR - avgB) / 255;
 
         let autoTemp = 0;
-        if (warmthDiff < -0.02) {
-            autoTemp = 3;
-        } else if (warmthDiff > 0.14) {
-            autoTemp = -2;
-        } else {
-            autoTemp = 1;
-        }
+        if (warmthDiff < -0.02) autoTemp = 2;
+        else if (warmthDiff > 0.14) autoTemp = -2;
 
         if (avgLum > 0.62) {
-            return {
-                iso: 50,
-                shutterDenom: 1000,
-                dof: 14,
-                temp: autoTemp,
-                skin: 22,
-                grain: 8,
-                sharp: 16,
-                hdr: 4,
-                sceneLabel: 'Día / Alta Luz'
-            };
+            return { iso: 50, shutterDenom: 1000, dof: 12, temp: autoTemp, skin: 20, grain: 8, sharp: 8, hdr: 0, sceneLabel: 'Día / Alta Luz' };
         } else if (avgLum > 0.35) {
-            return {
-                iso: 160,
-                shutterDenom: 100,
-                dof: 18,
-                temp: autoTemp,
-                skin: 26,
-                grain: 11,
-                sharp: 15,
-                hdr: 4,
-                sceneLabel: 'Interior / Espejo'
-            };
+            return { iso: 160, shutterDenom: 100, dof: 16, temp: autoTemp, skin: 24, grain: 10, sharp: 7, hdr: 0, sceneLabel: 'Interior / Espejo' };
         } else {
-            return {
-                iso: 500,
-                shutterDenom: 40,
-                dof: 22,
-                temp: autoTemp,
-                skin: 30,
-                grain: 15,
-                sharp: 14,
-                hdr: 5,
-                sceneLabel: 'Baja Luz f/1.7'
-            };
+            return { iso: 500, shutterDenom: 40, dof: 20, temp: autoTemp, skin: 28, grain: 14, sharp: 6, hdr: 2, sceneLabel: 'Baja Luz f/1.7' };
         }
+    }
+
+    function hash2D(x, y, seed) {
+        let h = Math.imul(x ^ seed, 374761393) + Math.imul(y ^ (seed >>> 3), 668265263);
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    }
+
+    function valueNoise2D(x, y, seed) {
+        const xi = Math.floor(x);
+        const yi = Math.floor(y);
+        const xf = x - xi;
+        const yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf);
+        const v = yf * yf * (3 - 2 * yf);
+        const n00 = hash2D(xi, yi, seed);
+        const n10 = hash2D(xi + 1, yi, seed);
+        const n01 = hash2D(xi, yi + 1, seed);
+        const n11 = hash2D(xi + 1, yi + 1, seed);
+        const nx0 = n00 + u * (n10 - n00);
+        const nx1 = n01 + u * (n11 - n01);
+        return nx0 + v * (nx1 - nx0);
     }
 
     function processSingleItem(item, updateUI = true) {
@@ -1940,7 +2809,7 @@
             const sharp = parseInt(sharpSlider.value, 10) / 100;
             const grain = parseInt(grainSlider.value, 10);
             const hdrAmount = parseInt(hdrSlider.value, 10) / 100;
-            const microTexStrength = parseInt(skinSlider.value, 10) / 100;
+            const poreStrength = parseInt(skinSlider.value, 10) / 100;
 
             const imageData = ctx.getImageData(0, 0, w, h);
             const data = imageData.data;
@@ -1949,11 +2818,11 @@
             const halfW = w * 0.5;
             const halfH = h * 0.5;
             const maxDist = Math.hypot(halfW, halfH);
-            const seed = item.sensorSeed || 17.3;
+            const seed = (item.sensorSeed || 1731) | 0;
 
             for (let y = 1; y < h - 1; y++) {
                 const yEven = (y & 1) === 0;
-                const rowPrnu = Math.sin(y * 12.9898 + seed) * 0.25;
+                const rowPrnu = (hash2D(0, y, seed) - 0.5) * 0.45;
                 for (let x = 1; x < w - 1; x++) {
                     const xEven = (x & 1) === 0;
                     const idx = (y * w + x) * 4;
@@ -1976,21 +2845,36 @@
                     const gRaw = copy[idx + 1];
                     const bRaw = copy[bIdx + 2];
 
-                    const isSkinPixel = rRaw > 85 && gRaw > 40 && bRaw > 20 &&
-                        rRaw > gRaw && rRaw > bRaw && Math.abs(rRaw - gRaw) > 12;
+                    const lum = (rRaw * 0.299 + gRaw * 0.587 + bRaw * 0.114) / 255;
 
-                    // Micro-textura orgánica multi-frecuencia para romper suavizado en piel, vello y tejidos
-                    let organicMicroDelta = 0;
-                    if (microTexStrength > 0) {
-                        const hf1 = Math.sin(x * 0.92 + y * 0.37 + seed) * Math.cos(y * 0.89 - x * 0.31);
-                        const hf2 = Math.sin(x * 1.73 - y * 1.41 + seed * 1.7) * 0.6;
-                        const jitter = (Math.random() - 0.5) * 1.15;
-                        const surfaceGain = isSkinPixel ? 4.4 : 3.2;
-                        organicMicroDelta = (hf1 + hf2 + jitter) * microTexStrength * surfaceGain;
+                    const isSkinPixel = rRaw > 75 && gRaw > 35 && bRaw > 18 &&
+                        rRaw > gRaw && rRaw > bRaw && (rRaw - gRaw) > 10;
+
+                    const gN = (
+                        copy[idx - w * 4 + 1] +
+                        copy[idx + w * 4 + 1] +
+                        copy[idx - 4 + 1] +
+                        copy[idx + 4 + 1]
+                    ) * 0.25;
+                    const isHairStrand = (gN - gRaw) > 5.5 && lum < 0.55;
+
+                    let skinOrganicDelta = 0;
+                    if (poreStrength > 0 && !isHairStrand) {
+                        const nFine = hash2D(x, y, seed);
+                        const nCell = valueNoise2D(x * 0.42, y * 0.42, seed + 97);
+                        const blueNoise = (nFine - nCell) * 2.1;
+
+                        if (isSkinPixel) {
+                            const macroTone = (valueNoise2D(x * 0.062, y * 0.062, seed + 503) - 0.5) * 7.2;
+                            const porePit = nFine < 0.22 ? -(0.22 - nFine) * 18.5 : (nFine - 0.5) * 2.6;
+                            skinOrganicDelta = (blueNoise * 2.8 + porePit + macroTone) * poreStrength;
+                        } else {
+                            skinOrganicDelta = blueNoise * 1.9 * poreStrength;
+                        }
                     }
 
-                    const mix = sharp * 0.42;
-                    const edgeBlurMix = dofFalloff * Math.max(0, radialFactor - 0.28) * 0.32;
+                    const mix = isHairStrand ? sharp * 0.12 : sharp * 0.34;
+                    const edgeBlurMix = isHairStrand ? 0 : dofFalloff * Math.max(0, radialFactor - 0.30) * 0.28;
 
                     const channels = [
                         { srcIdx: rIdx, c: 0 },
@@ -1998,21 +2882,20 @@
                         { srcIdx: bIdx, c: 2 }
                     ];
 
-                    const lum = (rRaw * 0.299 + gRaw * 0.587 + bRaw * 0.114) / 255;
-                    const shadowLift = hdrAmount * 14 * Math.pow(1 - lum, 2.2);
-                    const highlightRoll = hdrAmount * 8 * Math.pow(lum, 2.5);
+                    const shadowLift = hdrAmount * 11 * Math.pow(1 - lum, 2.2);
+                    const highlightRoll = hdrAmount * 7 * Math.pow(lum, 2.5);
                     const toneShift = shadowLift - highlightRoll;
 
-                    const shadowWeight = 1.25 - lum * 0.82;
+                    const shadowWeight = 1.22 - lum * 0.78;
                     const vignette = 1 - radialFactor * lensCfg.vignette;
                     const rgbOut = [0, 0, 0];
 
-                    const colPrnu = Math.cos(x * 78.233 + seed) * 0.25;
+                    const colPrnu = (hash2D(x, 0, seed + 19) - 0.5) * 0.45;
                     const prnuPixel = (rowPrnu + colPrnu) * (grain / 12);
 
-                    const bayerGainR = (yEven && xEven) ? 0.35 : -0.15;
-                    const bayerGainG = (yEven !== xEven) ? 0.22 : -0.12;
-                    const bayerGainB = (!yEven && !xEven) ? 0.38 : -0.16;
+                    const bayerGainR = (yEven && xEven) ? 0.32 : -0.14;
+                    const bayerGainG = (yEven !== xEven) ? 0.20 : -0.11;
+                    const bayerGainB = (!yEven && !xEven) ? 0.35 : -0.15;
                     const bayerOffsets = [bayerGainR + prnuPixel, bayerGainG + prnuPixel, bayerGainB + prnuPixel];
 
                     for (let k = 0; k < 3; k++) {
@@ -2028,9 +2911,8 @@
                         if (sharp > 0) {
                             const avgN = neighbors * 0.25;
                             const detail = val - avgN;
-                            // Umbral anti-halo: acentúa micro-detalles finos sin sobresaturar bordes altos
-                            const dampedDetail = Math.abs(detail) > 28 ? detail * 0.35 : detail;
-                            val = val + dampedDetail * mix * 2.1;
+                            const dampedDetail = Math.abs(detail) > 22 ? detail * 0.28 : detail;
+                            val = val + dampedDetail * mix * 1.65;
                         }
 
                         if (edgeBlurMix > 0) {
@@ -2039,16 +2921,17 @@
                         }
 
                         const kelvinBias = c === 0 ? tempShift * 0.65 : (c === 2 ? -tempShift * 0.65 : tempShift * 0.1);
-                        const channelNoiseBoost = c === 2 ? 1.2 : (c === 0 ? 1.05 : 0.85);
+                        const channelNoiseBoost = c === 2 ? 1.18 : (c === 0 ? 1.04 : 0.84);
+                        const gRand = (hash2D(x + k * 31, y + k * 17, seed + 701) + hash2D(x - k * 13, y + k * 29, seed + 911) - 1.0);
                         const noise = grain > 0
-                            ? (Math.random() - 0.5) * grain * 1.38 * shadowWeight * channelNoiseBoost + bayerOffsets[c]
+                            ? gRand * grain * 1.25 * shadowWeight * channelNoiseBoost + bayerOffsets[c]
                             : bayerOffsets[c];
 
-                        rgbOut[k] = (val + toneShift + organicMicroDelta + kelvinBias) * vignette + noise;
+                        rgbOut[k] = (val + toneShift + skinOrganicDelta + kelvinBias) * vignette + noise;
                     }
 
                     const avg = (rgbOut[0] + rgbOut[1] + rgbOut[2]) / 3;
-                    const vibranceBoost = 1 + hdrAmount * 0.14;
+                    const vibranceBoost = 1 + hdrAmount * 0.10;
                     for (let k = 0; k < 3; k++) {
                         let finalVal = avg + (rgbOut[k] - avg) * vibranceBoost;
                         data[idx + k] = finalVal < 0 ? 0 : (finalVal > 255 ? 255 : finalVal);
@@ -2105,10 +2988,10 @@
 
                     if (presets[currentPresetKey]?.isAuto) {
                         autoOpticsTag.textContent = autoSceneName;
-                        opticsDecisionHint.textContent = `Auto: ${autoSceneName} · Tex ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
+                        opticsDecisionHint.textContent = `Auto: ${autoSceneName} · Poros ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
                     } else {
                         autoOpticsTag.textContent = 'Escena Auto';
-                        opticsDecisionHint.textContent = `Manual: Tex ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
+                        opticsDecisionHint.textContent = `Manual: Poros ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
                     }
 
                     auditAfterList.innerHTML = `
@@ -2117,7 +3000,7 @@
                         <li>✓ Perfil Color: ICC sRGB (APP2)</li>
                         <li>✓ IFD1 Thumb (${thumbData.w}×${thumbData.h}) + SubSec</li>
                         <li>✓ Salida Nativa: ${w}×${h} (${resLabel})</li>
-                        <li>✓ Micro-Textura Orgánica Activa</li>
+                        <li>✓ Poros Blue-Noise + Protección Hebras</li>
                     `;
                 }
 
