@@ -536,7 +536,6 @@ sendToStudioBtn.addEventListener('click', () => {
         handleFiles([restoredFile]);
     }, 'image/png');
 });
-
 /* =========================================================================
    LÓGICA APARTADO 2: PROVISUAL OPTICAL STUDIO + EXIF SM-S948B
    ========================================================================= */
@@ -1248,9 +1247,8 @@ shareBtn.addEventListener('click', async function() {
         if (err.name !== 'AbortError') console.error(err);
     }
 });
-
 /* =========================================================================
-   LÓGICA APARTADO 3: CORRECCIÓN DE CALIDAD DE VIDEO FLUIDO (FHD 60FPS GPU)
+   LÓGICA APARTADO 3: CORRECCIÓN DE CALIDAD DE VIDEO FLUIDO (DURACIÓN Y SONIDO ORIGINALES)
    ========================================================================= */
 const videoDropZone = document.getElementById('videoDropZone');
 const videoInput = document.getElementById('videoInput');
@@ -1313,6 +1311,9 @@ let lastRenderedVideoBlob = null;
 let lastRenderedVideoName = '';
 let previewAnimId = null;
 
+let sharedAudioCtx = null;
+let sharedSourceNode = null;
+
 videoManualToggle.addEventListener('click', () => {
     const open = videoManualPanel.classList.toggle('open');
     videoToggleArrow.textContent = open ? '▲' : '▼';
@@ -1339,7 +1340,6 @@ changeVideoBtn.addEventListener('click', () => {
     if (!isRenderingVideo) videoInput.click();
 });
 
-/* Limita la salida a FHD (1080p) fluido para evitar que la GPU del celular se trabe */
 function getVideoTargetDimensions(vw, vh, mode) {
     const isLandscape = vw > vh;
     const maxLongSide = 1920;
@@ -1400,10 +1400,15 @@ function loadVideoFile(file) {
     lastRenderedVideoBlob = null;
     shareVideoBtn.style.display = 'none';
 
+    sourceVideoEl.removeAttribute('muted');
+    sourceVideoEl.muted = false;
+    sourceVideoEl.volume = 1.0;
     sourceVideoEl.src = currentVideoUrl;
+
     sourceVideoEl.onloadedmetadata = () => {
         const vw = sourceVideoEl.videoWidth || 1080;
         const vh = sourceVideoEl.videoHeight || 1920;
+        const rawDur = sourceVideoEl.duration || 1;
         videoOrigResTag.textContent = `${vw}×${vh}`;
 
         const target = getVideoTargetDimensions(vw, vh, currentVideoResMode);
@@ -1411,9 +1416,9 @@ function loadVideoFile(file) {
         videoPreviewCanvas.height = target.h;
         videoResChip.textContent = `${target.w}×${target.h}`;
         videoAutoResTag.textContent = target.label;
-        videoDurChip.textContent = `${sourceVideoEl.duration.toFixed(1)}s`;
-        videoFpsChip.textContent = `Fluido · Corrección Calidad`;
-        videoTimeLabel.textContent = `00:00 / ${formatTimeSec(sourceVideoEl.duration)}`;
+        videoDurChip.textContent = `${rawDur.toFixed(1)}s (Original)`;
+        videoFpsChip.textContent = 'Fluido · Con Audio Original';
+        videoTimeLabel.textContent = `00:00 / ${formatTimeSec(rawDur)}`;
 
         const ext = getBestSupportedVideoFormat().ext;
         lastRenderedVideoName = formatSamsungFileName(getSelectedDateObject(), 0, ext);
@@ -1422,7 +1427,7 @@ function loadVideoFile(file) {
         videoDropZone.style.display = 'none';
         videoWorkspace.style.display = 'block';
 
-        sourceVideoEl.currentTime = Math.min(0.1, sourceVideoEl.duration * 0.05);
+        sourceVideoEl.currentTime = Math.min(0.1, rawDur * 0.05);
     };
 
     let firstSeekDone = false;
@@ -1437,7 +1442,6 @@ function loadVideoFile(file) {
     };
 }
 
-/* Pipeline ligero por GPU: solo corrección óptica de color, contraste HDR y nitidez */
 function renderCleanQualityFrame(ctxTarget, w, h, isExporting) {
     const vw = sourceVideoEl.videoWidth;
     const vh = sourceVideoEl.videoHeight;
@@ -1486,7 +1490,13 @@ function startPreviewLoop() {
 videoPlayPauseBtn.addEventListener('click', async () => {
     if (isRenderingVideo) return;
     if (sourceVideoEl.paused) {
+        sourceVideoEl.loop = false;
+        sourceVideoEl.removeAttribute('muted');
         sourceVideoEl.muted = false;
+        sourceVideoEl.volume = 1.0;
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+            await sharedAudioCtx.resume().catch(() => {});
+        }
         await sourceVideoEl.play();
         videoPlayPauseBtn.textContent = '⏸ Pausar Vista Previa';
         startPreviewLoop();
@@ -1512,7 +1522,7 @@ videoPlayPauseBtn.addEventListener('click', async () => {
     videoCompareOrigBtn.addEventListener(evt, () => {
         isVideoPeekingOrig = false;
         videoCompareOrigBtn.classList.remove('active');
-        videoPreviewBadge.textContent = 'CALIDAD CORREGIDA · FLUIDO';
+        videoPreviewBadge.textContent = 'CALIDAD CORREGIDA · AUDIO ORIGINAL';
         if (sourceVideoEl.paused) {
             renderCleanQualityFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
         }
@@ -1576,13 +1586,16 @@ renderVideoBtn.addEventListener('click', async () => {
     if (isRenderingVideo || !sourceVideoEl.src) return;
     isRenderingVideo = true;
     renderVideoBtn.disabled = true;
-    renderVideoBtnText.textContent = 'Exportando Video Corregido...';
+    renderVideoBtnText.textContent = 'Exportando Video con Audio Original...';
     videoProgressWrap.style.display = 'block';
     videoProgressFill.style.width = '0%';
     videoProgressPct.textContent = '0%';
 
     sourceVideoEl.pause();
     sourceVideoEl.loop = false;
+    sourceVideoEl.removeAttribute('muted');
+    sourceVideoEl.muted = false;
+    sourceVideoEl.volume = 1.0;
     videoPlayPauseBtn.textContent = '▶ Reproducir Vista Previa';
 
     const outW = videoPreviewCanvas.width;
@@ -1592,27 +1605,33 @@ renderVideoBtn.addEventListener('click', async () => {
     lastRenderedVideoName = fileName;
     videoFileNameTag.textContent = fileName;
 
-    const canvasStream = videoPreviewCanvas.captureStream(TARGET_VIDEO_FPS);
-    const videoTrack = canvasStream.getVideoTracks()[0];
-    const combinedStream = new MediaStream();
-    if (videoTrack) combinedStream.addTrack(videoTrack);
+    const exactDuration = Math.max(0.1, sourceVideoEl.duration || 1);
 
-    let audioCtx = null;
+    /* Combinar pista de video del canvas + pista de audio original */
+    const canvasStream = videoPreviewCanvas.captureStream(TARGET_VIDEO_FPS);
+    const combinedStream = new MediaStream();
+    canvasStream.getVideoTracks().forEach(track => combinedStream.addTrack(track));
+
+    let destNode = null;
     try {
+        if (!sharedAudioCtx) {
+            sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            sharedSourceNode = sharedAudioCtx.createMediaElementSource(sourceVideoEl);
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+            await sharedAudioCtx.resume();
+        }
+        destNode = sharedAudioCtx.createMediaStreamDestination();
+        sharedSourceNode.connect(destNode);
+        sharedSourceNode.connect(sharedAudioCtx.destination);
+        destNode.stream.getAudioTracks().forEach(track => combinedStream.addTrack(track));
+    } catch (err) {
         const rawStream = sourceVideoEl.captureStream
             ? sourceVideoEl.captureStream()
             : (sourceVideoEl.mozCaptureStream ? sourceVideoEl.mozCaptureStream() : null);
-        if (rawStream && rawStream.getAudioTracks().length > 0) {
+        if (rawStream) {
             rawStream.getAudioTracks().forEach(track => combinedStream.addTrack(track));
-        } else {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const srcNode = audioCtx.createMediaElementSource(sourceVideoEl);
-            const destNode = audioCtx.createMediaStreamDestination();
-            srcNode.connect(destNode);
-            destNode.stream.getAudioTracks().forEach(track => combinedStream.addTrack(track));
         }
-    } catch (err) {
-        console.warn('Audio fallback:', err);
     }
 
     const recorderOptions = formatInfo.mime
@@ -1630,7 +1649,6 @@ renderVideoBtn.addEventListener('click', async () => {
     });
 
     sourceVideoEl.currentTime = 0;
-    sourceVideoEl.muted = false;
     await new Promise(res => {
         const done = () => {
             sourceVideoEl.removeEventListener('seeked', done);
@@ -1641,10 +1659,9 @@ renderVideoBtn.addEventListener('click', async () => {
 
     renderCleanQualityFrame(vpCtx, outW, outH, true);
 
-    recorder.start(250);
+    /* Grabación continua respetando la duración exacta y el sonido original */
+    recorder.start();
     await sourceVideoEl.play();
-
-    const duration = Math.max(0.1, sourceVideoEl.duration);
 
     await new Promise(resolve => {
         let finished = false;
@@ -1659,11 +1676,11 @@ renderVideoBtn.addEventListener('click', async () => {
         sourceVideoEl.addEventListener('ended', finishRender);
 
         const watchdog = setInterval(() => {
-            if (sourceVideoEl.ended || sourceVideoEl.paused || sourceVideoEl.currentTime >= duration - 0.05) {
+            if (sourceVideoEl.ended || sourceVideoEl.paused || sourceVideoEl.currentTime >= exactDuration - 0.04) {
                 sourceVideoEl.pause();
                 finishRender();
             }
-        }, 120);
+        }, 80);
 
         function renderLoop() {
             if (finished) return;
@@ -1672,10 +1689,10 @@ renderVideoBtn.addEventListener('click', async () => {
                 return;
             }
             renderCleanQualityFrame(vpCtx, outW, outH, true);
-            const pct = Math.min(99, Math.round((sourceVideoEl.currentTime / duration) * 100));
+            const pct = Math.min(99, Math.round((sourceVideoEl.currentTime / exactDuration) * 100));
             videoProgressFill.style.width = `${pct}%`;
             videoProgressPct.textContent = `${pct}%`;
-            videoTimeLabel.textContent = `${formatTimeSec(sourceVideoEl.currentTime)} / ${formatTimeSec(duration)}`;
+            videoTimeLabel.textContent = `${formatTimeSec(sourceVideoEl.currentTime)} / ${formatTimeSec(exactDuration)}`;
             requestAnimationFrame(renderLoop);
         }
 
@@ -1688,13 +1705,14 @@ renderVideoBtn.addEventListener('click', async () => {
         recorder.stop();
     }
     await recordingStopped;
-    if (audioCtx && audioCtx.state !== 'closed') {
-        await audioCtx.close().catch(() => {});
+
+    if (destNode && sharedSourceNode) {
+        try { sharedSourceNode.disconnect(destNode); } catch (_) {}
     }
 
     videoProgressFill.style.width = '100%';
     videoProgressPct.textContent = '100%';
-    videoProgressLabel.textContent = '✓ Video corregido y descargado';
+    videoProgressLabel.textContent = `✓ Video listo (${exactDuration.toFixed(1)}s, con sonido original) y descargado`;
 
     const finalVideoBlob = new Blob(chunks, { type: formatInfo.mime || 'video/mp4' });
     lastRenderedVideoBlob = finalVideoBlob;
