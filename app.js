@@ -1250,14 +1250,14 @@ shareBtn.addEventListener('click', async function() {
 });
 
 /* =========================================================================
-   LÓGICA APARTADO 3: ESTUDIO ÓPTICO DE VIDEO PROVISUAL (AUTO + MÁX CALIDAD)
+   LÓGICA APARTADO 3: CORRECCIÓN DE CALIDAD DE VIDEO FLUIDO (FHD 60FPS GPU)
    ========================================================================= */
 const videoDropZone = document.getElementById('videoDropZone');
 const videoInput = document.getElementById('videoInput');
 const videoWorkspace = document.getElementById('videoWorkspace');
 const sourceVideoEl = document.getElementById('sourceVideoEl');
 const videoPreviewCanvas = document.getElementById('videoPreviewCanvas');
-const vpCtx = videoPreviewCanvas.getContext('2d', { willReadFrequently: true });
+const vpCtx = videoPreviewCanvas.getContext('2d', { alpha: false });
 
 const videoFileNameTag = document.getElementById('videoFileNameTag');
 const videoResChip = document.getElementById('videoResChip');
@@ -1302,13 +1302,11 @@ const renderVideoBtn = document.getElementById('renderVideoBtn');
 const renderVideoBtnText = document.getElementById('renderVideoBtnText');
 const shareVideoBtn = document.getElementById('shareVideoBtn');
 
-const MAX_VIDEO_FPS = 60;
-const MAX_VIDEO_BITRATE = 50_000_000;
+const TARGET_VIDEO_FPS = 60;
+const TARGET_VIDEO_BITRATE = 24_000_000;
 
 let currentVideoUrl = null;
 let currentVideoResMode = 'auto';
-let videoStaticSeed = 4219;
-let videoFrameCounter = 0;
 let isVideoPeekingOrig = false;
 let isRenderingVideo = false;
 let lastRenderedVideoBlob = null;
@@ -1341,40 +1339,36 @@ changeVideoBtn.addEventListener('click', () => {
     if (!isRenderingVideo) videoInput.click();
 });
 
+/* Limita la salida a FHD (1080p) fluido para evitar que la GPU del celular se trabe */
 function getVideoTargetDimensions(vw, vh, mode) {
     const isLandscape = vw > vh;
-    const is4KSource = Math.max(vw, vh) >= 2500;
+    const maxLongSide = 1920;
 
-    if (mode === 'auto') {
-        if (is4KSource) {
-            return isLandscape
-                ? { w: 3840, h: 2160, label: '16:9 4K' }
-                : { w: 2160, h: 3840, label: '9:16 4K' };
-        }
-        return isLandscape
-            ? { w: 1920, h: 1080, label: '16:9 FHD' }
-            : { w: 1080, h: 1920, label: '9:16 FHD' };
+    if (mode === 'auto' || mode === 'uhd916' || mode === 'uhd169') {
+        const useLandscape = mode === 'uhd169' ? true : (mode === 'uhd916' ? false : isLandscape);
+        return useLandscape
+            ? { w: 1920, h: 1080, label: '16:9 FHD Fluido' }
+            : { w: 1080, h: 1920, label: '9:16 FHD Fluido' };
     }
-    if (mode === 'uhd916') return { w: 2160, h: 3840, label: '9:16 4K' };
-    if (mode === 'uhd169') return { w: 3840, h: 2160, label: '16:9 4K' };
 
+    const scale = Math.min(1, maxLongSide / Math.max(vw, vh));
     return {
-        w: Math.round(vw / 2) * 2,
-        h: Math.round(vh / 2) * 2,
-        label: 'Sin Recorte'
+        w: Math.max(2, Math.round((vw * scale) / 2) * 2),
+        h: Math.max(2, Math.round((vh * scale) / 2) * 2),
+        label: 'Original Fluido'
     };
 }
 
 function autoCalibrateVideoFromFrame() {
     const sCanvas = document.createElement('canvas');
-    sCanvas.width = 64;
-    sCanvas.height = 64;
+    sCanvas.width = 48;
+    sCanvas.height = 48;
     const sCtx = sCanvas.getContext('2d');
-    sCtx.drawImage(sourceVideoEl, 0, 0, 64, 64);
-    const d = sCtx.getImageData(0, 0, 64, 64).data;
+    sCtx.drawImage(sourceVideoEl, 0, 0, 48, 48);
+    const d = sCtx.getImageData(0, 0, 48, 48).data;
 
     let sumLum = 0, sumR = 0, sumB = 0;
-    const pixels = 64 * 64;
+    const pixels = 48 * 48;
     for (let i = 0; i < d.length; i += 4) {
         sumR += d[i];
         sumB += d[i + 2];
@@ -1384,31 +1378,12 @@ function autoCalibrateVideoFromFrame() {
     const avgLum = (sumLum / pixels) / 255;
     const warmthDiff = (sumR / pixels - sumB / pixels) / 255;
 
-    let autoTemp = 0;
-    if (warmthDiff < -0.02) autoTemp = 2;
-    else if (warmthDiff > 0.14) autoTemp = -2;
-
-    if (avgLum > 0.62) {
-        vSkinSlider.value = 20;
-        vGrainSlider.value = 8;
-        vSharpSlider.value = 9;
-        vHdrSlider.value = 3;
-        vDofSlider.value = 12;
-    } else if (avgLum > 0.35) {
-        vSkinSlider.value = 24;
-        vGrainSlider.value = 11;
-        vSharpSlider.value = 8;
-        vHdrSlider.value = 4;
-        vDofSlider.value = 14;
-    } else {
-        vSkinSlider.value = 28;
-        vGrainSlider.value = 15;
-        vSharpSlider.value = 7;
-        vHdrSlider.value = 6;
-        vDofSlider.value = 18;
-    }
-
-    vTempSlider.value = autoTemp;
+    vTempSlider.value = warmthDiff < -0.02 ? 2 : (warmthDiff > 0.14 ? -2 : 0);
+    vSkinSlider.value = avgLum > 0.5 ? 18 : 24;
+    vGrainSlider.value = 6;
+    vSharpSlider.value = 10;
+    vHdrSlider.value = avgLum < 0.4 ? 8 : 5;
+    vDofSlider.value = 10;
     updateVideoLabels();
 }
 
@@ -1424,8 +1399,6 @@ function loadVideoFile(file) {
     currentVideoUrl = URL.createObjectURL(file);
     lastRenderedVideoBlob = null;
     shareVideoBtn.style.display = 'none';
-    videoStaticSeed = Math.floor(Math.random() * 90000) + 1000;
-    videoFrameCounter = 0;
 
     sourceVideoEl.src = currentVideoUrl;
     sourceVideoEl.onloadedmetadata = () => {
@@ -1439,7 +1412,7 @@ function loadVideoFile(file) {
         videoResChip.textContent = `${target.w}×${target.h}`;
         videoAutoResTag.textContent = target.label;
         videoDurChip.textContent = `${sourceVideoEl.duration.toFixed(1)}s`;
-        videoFpsChip.textContent = `${MAX_VIDEO_FPS} FPS · 50 Mbps`;
+        videoFpsChip.textContent = `Fluido · Corrección Calidad`;
         videoTimeLabel.textContent = `00:00 / ${formatTimeSec(sourceVideoEl.duration)}`;
 
         const ext = getBestSupportedVideoFormat().ext;
@@ -1459,51 +1432,48 @@ function loadVideoFile(file) {
             autoCalibrateVideoFromFrame();
         }
         if (!isRenderingVideo && sourceVideoEl.paused) {
-            renderSingleVideoFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
+            renderCleanQualityFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
         }
     };
 }
 
-function renderSingleVideoFrame(ctxTarget, w, h, isExporting) {
+/* Pipeline ligero por GPU: solo corrección óptica de color, contraste HDR y nitidez */
+function renderCleanQualityFrame(ctxTarget, w, h, isExporting) {
     const vw = sourceVideoEl.videoWidth;
     const vh = sourceVideoEl.videoHeight;
     if (!vw || !vh) return;
 
-    videoFrameCounter++;
-    const t = sourceVideoEl.currentTime || 0;
-
-    let microAngle = 0;
-    let microScale = 1.002;
-    if (vOisCheck.checked) {
-        microAngle = Math.sin(t * 2.1) * 0.08 + Math.cos(t * 1.3) * 0.04;
-        microScale = 1.005 + Math.sin(t * 1.7) * 0.002;
-    }
-
+    ctxTarget.save();
     ctxTarget.imageSmoothingEnabled = true;
     ctxTarget.imageSmoothingQuality = 'high';
-    S26Engine.drawSourceCover(ctxTarget, sourceVideoEl, vw, vh, w, h, microAngle, microScale);
 
-    if (isVideoPeekingOrig && !isExporting) return;
+    if (!isVideoPeekingOrig || isExporting) {
+        const hdrVal = parseInt(vHdrSlider.value, 10);
+        const sharpVal = parseInt(vSharpSlider.value, 10);
+        const tempVal = parseInt(vTempSlider.value, 10);
+        const skinVal = parseInt(vSkinSlider.value, 10);
 
-    S26Engine.applyProVisualPixelPipeline(ctxTarget, w, h, {
-        dofFalloff: parseInt(vDofSlider.value, 10) / 100,
-        tempShift: parseInt(vTempSlider.value, 10),
-        sharp: parseInt(vSharpSlider.value, 10) / 100,
-        grain: parseInt(vGrainSlider.value, 10),
-        hdrAmount: parseInt(vHdrSlider.value, 10) / 100,
-        poreStrength: parseInt(vSkinSlider.value, 10) / 100,
-        aberration: 0.4,
-        vignetteStrength: 0.012,
-        staticSeed: videoStaticSeed,
-        temporalSeed: videoStaticSeed + videoFrameCounter * 131
-    });
+        const contrastPct = 100 + Math.round(hdrVal * 0.28 + sharpVal * 0.2);
+        const saturatePct = 100 + Math.round(hdrVal * 0.22 + skinVal * 0.08);
+        const brightnessPct = 100 + Math.round(hdrVal * 0.1);
+        const sepiaPct = tempVal > 0 ? Math.min(10, Math.round(tempVal * 0.4)) : 0;
+        const hueDeg = tempVal < 0 ? Math.max(-8, Math.round(tempVal * 0.35)) : 0;
+
+        ctxTarget.filter = `contrast(${contrastPct}%) saturate(${saturatePct}%) brightness(${brightnessPct}%) sepia(${sepiaPct}%) hue-rotate(${hueDeg}deg)`;
+    } else {
+        ctxTarget.filter = 'none';
+    }
+
+    S26Engine.drawSourceCover(ctxTarget, sourceVideoEl, vw, vh, w, h, 0, 1);
+    ctxTarget.filter = 'none';
+    ctxTarget.restore();
 }
 
 function startPreviewLoop() {
     cancelAnimationFrame(previewAnimId);
     function step() {
         if (!sourceVideoEl.paused && !sourceVideoEl.ended && !isRenderingVideo) {
-            renderSingleVideoFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
+            renderCleanQualityFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
             videoTimeLabel.textContent = `${formatTimeSec(sourceVideoEl.currentTime)} / ${formatTimeSec(sourceVideoEl.duration)}`;
             previewAnimId = requestAnimationFrame(step);
         } else if (sourceVideoEl.ended && !isRenderingVideo) {
@@ -1531,9 +1501,9 @@ videoPlayPauseBtn.addEventListener('click', async () => {
         e.preventDefault();
         isVideoPeekingOrig = true;
         videoCompareOrigBtn.classList.add('active');
-        videoPreviewBadge.textContent = 'ORIGINAL SIN PROCESAR';
+        videoPreviewBadge.textContent = 'ORIGINAL SIN CORREGIR';
         if (sourceVideoEl.paused) {
-            renderSingleVideoFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
+            renderCleanQualityFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
         }
     }, { passive: false });
 });
@@ -1542,9 +1512,9 @@ videoPlayPauseBtn.addEventListener('click', async () => {
     videoCompareOrigBtn.addEventListener(evt, () => {
         isVideoPeekingOrig = false;
         videoCompareOrigBtn.classList.remove('active');
-        videoPreviewBadge.textContent = 'AUTO PROVISUAL · MÁXIMA CALIDAD';
+        videoPreviewBadge.textContent = 'CALIDAD CORREGIDA · FLUIDO';
         if (sourceVideoEl.paused) {
-            renderSingleVideoFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
+            renderCleanQualityFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
         }
     });
 });
@@ -1558,9 +1528,9 @@ videoResBtns.forEach(btn => {
         videoPreviewCanvas.width = target.w;
         videoPreviewCanvas.height = target.h;
         videoResChip.textContent = `${target.w}×${target.h}`;
-        videoResHint.textContent = `Salida: ${target.w}×${target.h} · ${MAX_VIDEO_FPS} FPS`;
+        videoResHint.textContent = `Salida Fluida: ${target.w}×${target.h}`;
         if (sourceVideoEl.paused) {
-            renderSingleVideoFrame(vpCtx, target.w, target.h, false);
+            renderCleanQualityFrame(vpCtx, target.w, target.h, false);
         }
     });
 });
@@ -1579,7 +1549,7 @@ function updateVideoLabels() {
     el.addEventListener('input', () => {
         updateVideoLabels();
         if (sourceVideoEl.paused && !isRenderingVideo) {
-            renderSingleVideoFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
+            renderCleanQualityFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
         }
     });
 });
@@ -1606,12 +1576,13 @@ renderVideoBtn.addEventListener('click', async () => {
     if (isRenderingVideo || !sourceVideoEl.src) return;
     isRenderingVideo = true;
     renderVideoBtn.disabled = true;
-    renderVideoBtnText.textContent = 'Renderizando en Máxima Calidad...';
+    renderVideoBtnText.textContent = 'Exportando Video Corregido...';
     videoProgressWrap.style.display = 'block';
     videoProgressFill.style.width = '0%';
     videoProgressPct.textContent = '0%';
 
     sourceVideoEl.pause();
+    sourceVideoEl.loop = false;
     videoPlayPauseBtn.textContent = '▶ Reproducir Vista Previa';
 
     const outW = videoPreviewCanvas.width;
@@ -1621,9 +1592,10 @@ renderVideoBtn.addEventListener('click', async () => {
     lastRenderedVideoName = fileName;
     videoFileNameTag.textContent = fileName;
 
-    const canvasStream = videoPreviewCanvas.captureStream(MAX_VIDEO_FPS);
+    const canvasStream = videoPreviewCanvas.captureStream(TARGET_VIDEO_FPS);
+    const videoTrack = canvasStream.getVideoTracks()[0];
     const combinedStream = new MediaStream();
-    canvasStream.getVideoTracks().forEach(track => combinedStream.addTrack(track));
+    if (videoTrack) combinedStream.addTrack(videoTrack);
 
     let audioCtx = null;
     try {
@@ -1640,12 +1612,12 @@ renderVideoBtn.addEventListener('click', async () => {
             destNode.stream.getAudioTracks().forEach(track => combinedStream.addTrack(track));
         }
     } catch (err) {
-        console.warn('Audio track fallback:', err);
+        console.warn('Audio fallback:', err);
     }
 
     const recorderOptions = formatInfo.mime
-        ? { mimeType: formatInfo.mime, videoBitsPerSecond: MAX_VIDEO_BITRATE, audioBitsPerSecond: 320_000 }
-        : { videoBitsPerSecond: MAX_VIDEO_BITRATE, audioBitsPerSecond: 320_000 };
+        ? { mimeType: formatInfo.mime, videoBitsPerSecond: TARGET_VIDEO_BITRATE, audioBitsPerSecond: 256_000 }
+        : { videoBitsPerSecond: TARGET_VIDEO_BITRATE, audioBitsPerSecond: 256_000 };
 
     const recorder = new MediaRecorder(combinedStream, recorderOptions);
     const chunks = [];
@@ -1660,8 +1632,14 @@ renderVideoBtn.addEventListener('click', async () => {
     sourceVideoEl.currentTime = 0;
     sourceVideoEl.muted = false;
     await new Promise(res => {
-        sourceVideoEl.onseeked = res;
+        const done = () => {
+            sourceVideoEl.removeEventListener('seeked', done);
+            res();
+        };
+        sourceVideoEl.addEventListener('seeked', done);
     });
+
+    renderCleanQualityFrame(vpCtx, outW, outH, true);
 
     recorder.start(250);
     await sourceVideoEl.play();
@@ -1669,30 +1647,56 @@ renderVideoBtn.addEventListener('click', async () => {
     const duration = Math.max(0.1, sourceVideoEl.duration);
 
     await new Promise(resolve => {
+        let finished = false;
+        const finishRender = () => {
+            if (finished) return;
+            finished = true;
+            sourceVideoEl.removeEventListener('ended', finishRender);
+            clearInterval(watchdog);
+            resolve();
+        };
+
+        sourceVideoEl.addEventListener('ended', finishRender);
+
+        const watchdog = setInterval(() => {
+            if (sourceVideoEl.ended || sourceVideoEl.paused || sourceVideoEl.currentTime >= duration - 0.05) {
+                sourceVideoEl.pause();
+                finishRender();
+            }
+        }, 120);
+
         function renderLoop() {
+            if (finished) return;
             if (sourceVideoEl.paused || sourceVideoEl.ended) {
-                resolve();
+                finishRender();
                 return;
             }
-            renderSingleVideoFrame(vpCtx, outW, outH, true);
+            renderCleanQualityFrame(vpCtx, outW, outH, true);
             const pct = Math.min(99, Math.round((sourceVideoEl.currentTime / duration) * 100));
             videoProgressFill.style.width = `${pct}%`;
             videoProgressPct.textContent = `${pct}%`;
             videoTimeLabel.textContent = `${formatTimeSec(sourceVideoEl.currentTime)} / ${formatTimeSec(duration)}`;
             requestAnimationFrame(renderLoop);
         }
+
         requestAnimationFrame(renderLoop);
     });
 
-    recorder.stop();
+    renderCleanQualityFrame(vpCtx, outW, outH, true);
+
+    if (recorder.state !== 'inactive') {
+        recorder.stop();
+    }
     await recordingStopped;
-    if (audioCtx) audioCtx.close();
+    if (audioCtx && audioCtx.state !== 'closed') {
+        await audioCtx.close().catch(() => {});
+    }
 
     videoProgressFill.style.width = '100%';
     videoProgressPct.textContent = '100%';
-    videoProgressLabel.textContent = '✓ Video S26 Ultra listo en Máxima Calidad';
+    videoProgressLabel.textContent = '✓ Video corregido y descargado';
 
-    const finalVideoBlob = new Blob(chunks, { type: formatInfo.mime || 'video/webm' });
+    const finalVideoBlob = new Blob(chunks, { type: formatInfo.mime || 'video/mp4' });
     lastRenderedVideoBlob = finalVideoBlob;
 
     const dlUrl = URL.createObjectURL(finalVideoBlob);
@@ -1702,12 +1706,15 @@ renderVideoBtn.addEventListener('click', async () => {
     a.download = fileName;
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(dlUrl); }, 200);
+    setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(dlUrl);
+    }, 2000);
 
     shareVideoBtn.style.display = 'flex';
     isRenderingVideo = false;
     renderVideoBtn.disabled = false;
-    renderVideoBtnText.textContent = 'Exportar Video S26 Ultra (Máxima Calidad)';
+    renderVideoBtnText.textContent = 'Exportar Video Corregido';
 });
 
 shareVideoBtn.addEventListener('click', async () => {
@@ -1728,7 +1735,4 @@ shareVideoBtn.addEventListener('click', async () => {
     } catch (err) {
         if (err.name !== 'AbortError') console.error(err);
     }
-    if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
 });
