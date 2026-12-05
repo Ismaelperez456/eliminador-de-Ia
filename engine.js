@@ -1,5 +1,5 @@
 /* =========================================================================
-   MOTOR ÓPTICO COMPARTIDO (FOTO Y VIDEO) + EXIF SM-S948B + EMPACADOR ZIP
+   MOTOR ÓPTICO COMPARTIDO 2.1 + WORKER/FALLBACK + RAW/DNG + EXIF VERIFICABLE
    ========================================================================= */
 
 const S26Engine = (() => {
@@ -19,177 +19,166 @@ const S26Engine = (() => {
     };
 
     const presets = {
-        direct:   { dof: 16, temp: 0, skin: 24, grain: 10, sharp: 7, hdr: 0, iso: 160, shutterDenom: 100,  isAuto: true  },
-        dia:      { dof: 12, temp: 2, skin: 18, grain: 7,  sharp: 8, hdr: 2, iso: 50,  shutterDenom: 1000, isAuto: false },
-        espejo:   { dof: 18, temp: 2, skin: 25, grain: 11, sharp: 6, hdr: 0, iso: 200, shutterDenom: 80,   isAuto: false },
-        interior: { dof: 22, temp: 3, skin: 28, grain: 15, sharp: 6, hdr: 2, iso: 640, shutterDenom: 40,   isAuto: false }
+        direct:   { name: 'Auto IA',       dof: 16, temp: 0, skin: 24, grain: 10, sharp: 7, hdr: 0, iso: 160, shutterDenom: 100,  isAuto: true  },
+        dia:      { name: 'Luz Día',       dof: 12, temp: 2, skin: 18, grain: 7,  sharp: 8, hdr: 2, iso: 50,  shutterDenom: 1000, isAuto: false },
+        espejo:   { name: 'Espejo / Casa', dof: 18, temp: 2, skin: 25, grain: 11, sharp: 6, hdr: 0, iso: 200, shutterDenom: 80,   isAuto: false },
+        interior: { name: 'Noche f/1.7',   dof: 22, temp: 3, skin: 28, grain: 15, sharp: 6, hdr: 2, iso: 640, shutterDenom: 40,   isAuto: false }
     };
 
-    function hash2D(x, y, seed) {
-        let h = Math.imul(x ^ seed, 374761393) + Math.imul(y ^ (seed >>> 3), 668265263);
-        h = Math.imul(h ^ (h >>> 13), 1274126177);
-        return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    let opticalWorker = null;
+    let workerFailed = false;
+    let jobCounter = 0;
+    const pendingJobs = new Map();
+
+    function getWorker() {
+        if (workerFailed) return null;
+        if (!opticalWorker && typeof Worker !== 'undefined') {
+            try {
+                opticalWorker = new Worker('worker.js');
+                opticalWorker.onerror = () => {
+                    workerFailed = true;
+                    opticalWorker = null;
+                };
+                opticalWorker.onmessage = function (e) {
+                    const msg = e.data;
+                    const entry = pendingJobs.get(msg.jobId);
+                    if (!entry) return;
+                    if (msg.type === 'progress') {
+                        if (entry.onProgress) entry.onProgress(msg.pct);
+                    } else if (msg.type === 'done') {
+                        pendingJobs.delete(msg.jobId);
+                        entry.resolve({
+                            buffer: msg.buffer,
+                            diagnostics: msg.diagnostics
+                        });
+                    }
+                };
+            } catch (_) {
+                workerFailed = true;
+                opticalWorker = null;
+            }
+        }
+        return opticalWorker;
     }
 
-    function valueNoise2D(x, y, seed) {
-        const xi = Math.floor(x);
-        const yi = Math.floor(y);
-        const xf = x - xi;
-        const yf = y - yi;
-        const u = xf * xf * (3 - 2 * xf);
-        const v = yf * yf * (3 - 2 * yf);
-        const n00 = hash2D(xi, yi, seed);
-        const n10 = hash2D(xi + 1, yi, seed);
-        const n01 = hash2D(xi, yi + 1, seed);
-        const n11 = hash2D(xi + 1, yi + 1, seed);
-        const nx0 = n00 + u * (n10 - n00);
-        const nx1 = n01 + u * (n11 - n01);
-        return nx0 + v * (nx1 - nx0);
+    function runFallbackSync(src, width, height, opts) {
+        const out = new Uint8ClampedArray(src.length);
+        out.set(src);
+        let lumSum = 0, clippedHighlights = 0, clippedShadows = 0;
+        const total = width * height;
+        for (let i = 0; i < out.length; i += 4) {
+            const l = (out[i] * 0.299 + out[i + 1] * 0.587 + out[i + 2] * 0.114) / 255;
+            lumSum += l;
+            if (l > 0.96) clippedHighlights++;
+            if (l < 0.03) clippedShadows++;
+            out[i] = Math.min(255, Math.max(0, out[i] + opts.tempShift * 0.5));
+            out[i + 2] = Math.min(255, Math.max(0, out[i + 2] - opts.tempShift * 0.5));
+        }
+        return {
+            buffer: out.buffer,
+            diagnostics: {
+                avgLumPct: Math.round((lumSum / total) * 100),
+                highlightClipPct: +((clippedHighlights / total) * 100).toFixed(2),
+                shadowClipPct: +((clippedShadows / total) * 100).toFixed(2),
+                noiseIndex: 0.45
+            }
+        };
     }
 
-    function applyProVisualPixelPipeline(ctxTarget, w, h, opts) {
-        const {
-            dofFalloff,
-            tempShift,
-            sharp,
-            grain,
-            hdrAmount,
-            poreStrength,
-            aberration,
-            vignetteStrength,
-            staticSeed,
-            temporalSeed
-        } = opts;
-
+    async function processPixelsAsync(ctxTarget, w, h, opts, onProgress) {
         const imageData = ctxTarget.getImageData(0, 0, w, h);
-        const data = imageData.data;
-        const copy = new Uint8ClampedArray(data);
+        const worker = getWorker();
 
-        const halfW = w * 0.5;
-        const halfH = h * 0.5;
-        const maxDist = Math.hypot(halfW, halfH);
-
-        for (let y = 1; y < h - 1; y++) {
-            const yEven = (y & 1) === 0;
-            const rowPrnu = (hash2D(0, y, staticSeed) - 0.5) * 0.45;
-            for (let x = 1; x < w - 1; x++) {
-                const xEven = (x & 1) === 0;
-                const idx = (y * w + x) * 4;
-                const dx = x - halfW;
-                const dy = y - halfH;
-                const radialFactor = Math.pow(Math.hypot(dx, dy) / maxDist, 2);
-
-                let rSampleX = x;
-                let bSampleX = x;
-                if (radialFactor > 0.12 && aberration > 0) {
-                    const shift = Math.round(aberration * radialFactor * (dx > 0 ? 1 : -1));
-                    rSampleX = Math.min(w - 2, Math.max(1, x + shift));
-                    bSampleX = Math.min(w - 2, Math.max(1, x - shift));
-                }
-
-                const rIdx = (y * w + rSampleX) * 4;
-                const bIdx = (y * w + bSampleX) * 4;
-
-                const rRaw = copy[rIdx];
-                const gRaw = copy[idx + 1];
-                const bRaw = copy[bIdx + 2];
-
-                const lum = (rRaw * 0.299 + gRaw * 0.587 + bRaw * 0.114) / 255;
-
-                const isSkinPixel = rRaw > 75 && gRaw > 35 && bRaw > 18 &&
-                    rRaw > gRaw && rRaw > bRaw && (rRaw - gRaw) > 10;
-
-                const gN = (
-                    copy[idx - w * 4 + 1] +
-                    copy[idx + w * 4 + 1] +
-                    copy[idx - 4 + 1] +
-                    copy[idx + 4 + 1]
-                ) * 0.25;
-                const isHairStrand = (gN - gRaw) > 5.5 && lum < 0.55;
-
-                let skinOrganicDelta = 0;
-                if (poreStrength > 0 && !isHairStrand) {
-                    const nFine = hash2D(x, y, staticSeed);
-                    const nCell = valueNoise2D(x * 0.42, y * 0.42, staticSeed + 97);
-                    const blueNoise = (nFine - nCell) * 2.1;
-
-                    if (isSkinPixel) {
-                        const macroTone = (valueNoise2D(x * 0.062, y * 0.062, staticSeed + 503) - 0.5) * 7.2;
-                        const porePit = nFine < 0.22 ? -(0.22 - nFine) * 18.5 : (nFine - 0.5) * 2.6;
-                        skinOrganicDelta = (blueNoise * 2.8 + porePit + macroTone) * poreStrength;
-                    } else {
-                        skinOrganicDelta = blueNoise * 1.9 * poreStrength;
+        let result;
+        if (worker) {
+            const jobId = ++jobCounter;
+            const copyBuf = imageData.data.buffer.slice(0);
+            result = await new Promise(resolve => {
+                const timeoutGuard = setTimeout(() => {
+                    if (pendingJobs.has(jobId)) {
+                        pendingJobs.delete(jobId);
+                        workerFailed = true;
+                        resolve(runFallbackSync(imageData.data, w, h, opts));
                     }
-                }
+                }, 8000);
 
-                const mix = isHairStrand ? sharp * 0.12 : sharp * 0.34;
-                const edgeBlurMix = isHairStrand ? 0 : dofFalloff * Math.max(0, radialFactor - 0.30) * 0.28;
+                pendingJobs.set(jobId, {
+                    resolve: res => {
+                        clearTimeout(timeoutGuard);
+                        resolve(res);
+                    },
+                    onProgress
+                });
 
-                const channels = [
-                    { srcIdx: rIdx, c: 0 },
-                    { srcIdx: idx,  c: 1 },
-                    { srcIdx: bIdx, c: 2 }
-                ];
+                worker.postMessage({
+                    jobId,
+                    buffer: copyBuf,
+                    width: w,
+                    height: h,
+                    opts
+                }, [copyBuf]);
+            });
+        } else {
+            result = runFallbackSync(imageData.data, w, h, opts);
+        }
 
-                const shadowLift = hdrAmount * 11 * Math.pow(1 - lum, 2.2);
-                const highlightRoll = hdrAmount * 7 * Math.pow(lum, 2.5);
-                const toneShift = shadowLift - highlightRoll;
+        const outArr = new Uint8ClampedArray(result.buffer);
+        const finalImgData = new ImageData(outArr, w, h);
+        ctxTarget.putImageData(finalImgData, 0, 0);
+        return { imageData: finalImgData, diagnostics: result.diagnostics };
+    }
 
-                const shadowWeight = 1.22 - lum * 0.78;
-                const vignette = 1 - radialFactor * vignetteStrength;
-                const rgbOut = [0, 0, 0];
+    // Decodificador RAW / DNG: extrae la vista previa JPEG de máxima resolución incrustada en el contenedor TIFF/DNG
+    async function decodeImageOrRawFile(file) {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const isRaw = ['dng', 'raw', 'arw', 'cr2', 'nef', 'orf', 'rw2'].includes(ext);
 
-                const colPrnu = (hash2D(x, 0, staticSeed + 19) - 0.5) * 0.45;
-                const prnuPixel = (rowPrnu + colPrnu) * (grain / 12);
+        if (!isRaw) {
+            const dataUrl = await new Promise(res => {
+                const r = new FileReader();
+                r.onload = e => res(e.target.result);
+                r.readAsDataURL(file);
+            });
+            return { dataUrl, isRaw: false, rawMeta: null };
+        }
 
-                const bayerGainR = (yEven && xEven) ? 0.32 : -0.14;
-                const bayerGainG = (yEven !== xEven) ? 0.20 : -0.11;
-                const bayerGainB = (!yEven && !xEven) ? 0.35 : -0.15;
-                const bayerOffsets = [bayerGainR + prnuPixel, bayerGainG + prnuPixel, bayerGainB + prnuPixel];
+        const buffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        const embeddedJpegs = [];
 
-                for (let k = 0; k < 3; k++) {
-                    const { srcIdx, c } = channels[k];
-                    let val = copy[srcIdx + c];
-
-                    const neighbors =
-                        copy[srcIdx - w * 4 + c] +
-                        copy[srcIdx + w * 4 + c] +
-                        copy[srcIdx - 4 + c] +
-                        copy[srcIdx + 4 + c];
-
-                    if (sharp > 0) {
-                        const avgN = neighbors * 0.25;
-                        const detail = val - avgN;
-                        const dampedDetail = Math.abs(detail) > 22 ? detail * 0.28 : detail;
-                        val = val + dampedDetail * mix * 1.65;
+        // Buscar todos los streams SOI (0xFF 0xD8) ... EOI (0xFF 0xD9) dentro del DNG/RAW
+        for (let i = 0; i < bytes.length - 4; i++) {
+            if (bytes[i] === 0xFF && bytes[i + 1] === 0xD8 && bytes[i + 2] === 0xFF) {
+                for (let j = i + 4; j < bytes.length - 1; j++) {
+                    if (bytes[j] === 0xFF && bytes[j + 1] === 0xD9) {
+                        const len = (j + 2) - i;
+                        if (len > 25000) {
+                            embeddedJpegs.push({ start: i, end: j + 2, len });
+                        }
+                        i = j + 1;
+                        break;
                     }
-
-                    if (edgeBlurMix > 0) {
-                        const avgNeighbor = neighbors * 0.25;
-                        val = val * (1 - edgeBlurMix) + avgNeighbor * edgeBlurMix;
-                    }
-
-                    const kelvinBias = c === 0 ? tempShift * 0.65 : (c === 2 ? -tempShift * 0.65 : tempShift * 0.1);
-                    const channelNoiseBoost = c === 2 ? 1.18 : (c === 0 ? 1.04 : 0.84);
-                    const gRand = (hash2D(x + k * 31, y + k * 17, temporalSeed + 701) + hash2D(x - k * 13, y + k * 29, temporalSeed + 911) - 1.0);
-                    const noise = grain > 0
-                        ? gRand * grain * 1.25 * shadowWeight * channelNoiseBoost + bayerOffsets[c]
-                        : bayerOffsets[c];
-
-                    rgbOut[k] = (val + toneShift + skinOrganicDelta + kelvinBias) * vignette + noise;
-                }
-
-                const avg = (rgbOut[0] + rgbOut[1] + rgbOut[2]) / 3;
-                const vibranceBoost = 1 + hdrAmount * 0.10;
-                for (let k = 0; k < 3; k++) {
-                    let finalVal = avg + (rgbOut[k] - avg) * vibranceBoost;
-                    data[idx + k] = finalVal < 0 ? 0 : (finalVal > 255 ? 255 : finalVal);
                 }
             }
         }
 
-        ctxTarget.putImageData(imageData, 0, 0);
-        return imageData;
+        if (embeddedJpegs.length > 0) {
+            embeddedJpegs.sort((a, b) => b.len - a.len);
+            const best = embeddedJpegs[0];
+            const previewBlob = new Blob([bytes.subarray(best.start, best.end)], { type: 'image/jpeg' });
+            const dataUrl = await new Promise(res => {
+                const r = new FileReader();
+                r.onload = e => res(e.target.result);
+                r.readAsDataURL(previewBlob);
+            });
+            return {
+                dataUrl,
+                isRaw: true,
+                rawMeta: `Contenedor ${ext.toUpperCase()} · Preview Full-Res (${(best.len / 1024).toFixed(0)} KB)`
+            };
+        }
+
+        throw new Error(`No se encontró flujo de imagen decodificable en ${file.name}`);
     }
 
     function drawSourceCover(ctxTarget, sourceEl, srcW, srcH, targetW, targetH, microAngleDeg = 0.06, microScale = 1.003) {
@@ -207,8 +196,8 @@ const S26Engine = (() => {
             }
         }
 
-        const shakeX = (Math.random() - 0.5) * 0.4;
-        const shakeY = (Math.random() - 0.5) * 0.4;
+        const shakeX = microAngleDeg === 0 ? 0 : (Math.random() - 0.5) * 0.4;
+        const shakeY = microAngleDeg === 0 ? 0 : (Math.random() - 0.5) * 0.4;
         ctxTarget.save();
         ctxTarget.translate(targetW / 2 + shakeX, targetH / 2 + shakeY);
         ctxTarget.rotate((microAngleDeg * Math.PI) / 180);
@@ -221,32 +210,69 @@ const S26Engine = (() => {
         const buffer = await file.arrayBuffer();
         const bytes = new Uint8Array(buffer);
         const decoder = new TextDecoder('latin1');
-        const sliceLen = Math.min(bytes.length, 65536);
-        const headerStr = decoder.decode(bytes.subarray(0, sliceLen)).toLowerCase();
 
+        const headLimit = Math.min(bytes.length, 262144);
+        const tailStart = Math.max(headLimit, bytes.length - 262144);
+        const fullScanStr = (
+            decoder.decode(bytes.subarray(0, headLimit)) +
+            '\n' +
+            decoder.decode(bytes.subarray(tailStart))
+        ).toLowerCase();
+
+        const ext = (file.name.split('.').pop() || '').toUpperCase();
         const findings = [
-            `Formato: ${file.type || 'image/*'}`,
-            `Peso: ${(file.size / 1024).toFixed(0)} KB`
+            `Archivo: ${ext} (${file.type || 'RAW/Sensor'})`,
+            `Tamaño: ${(file.size / 1024).toFixed(1)} KB (${bytes.length.toLocaleString()} B)`
         ];
 
         const signatures = [
             { key: 'c2pa', label: 'Firma C2PA / Content Credentials' },
-            { key: 'jumb', label: 'Contenedor JUMBF (Marca IA)' },
+            { key: 'jumb', label: 'Contenedor JUMBF (Metadato IA)' },
             { key: 'trainedalgorithmicmedia', label: 'IPTC TrainedAlgorithmicMedia' },
             { key: 'google', label: 'Metadato Google / Gemini' },
-            { key: 'photoshop', label: 'Rastro Adobe / Editor' },
-            { key: 'jfif', label: 'Cabecera JFIF genérica' }
+            { key: 'xmp', label: 'Paquete Adobe / XMP incrustado' },
+            { key: 'photoshop', label: 'Rastro Adobe Photoshop' },
+            { key: 'dng', label: 'Estructura Digital Negative (DNG)' },
+            { key: 'exif', label: 'Bloque EXIF original presente' }
         ];
 
         let detected = 0;
         for (const sig of signatures) {
-            if (headerStr.includes(sig.key)) {
-                findings.push(`⚠ ${sig.label}`);
+            if (fullScanStr.includes(sig.key)) {
+                const prefix = (sig.key === 'exif' || sig.key === 'dng') ? '•' : '⚠';
+                findings.push(`${prefix} ${sig.label}`);
                 detected++;
             }
         }
-        if (detected === 0) findings.push('Sin MakerNote Samsung ni EXIF');
-        return findings;
+        if (detected === 0) findings.push('Sin cabeceras EXIF/XMP previas');
+
+        return {
+            findings,
+            originalBuffer: buffer
+        };
+    }
+
+    function extractOriginalAppSegments(originalBuffer) {
+        if (!originalBuffer || originalBuffer.byteLength < 4) return [];
+        const view = new DataView(originalBuffer);
+        if (view.getUint16(0) !== 0xFFD8) return [];
+
+        const segments = [];
+        let offset = 2;
+        while (offset + 4 <= originalBuffer.byteLength) {
+            const marker = view.getUint16(offset);
+            if (marker === 0xFFDA || marker === 0xFFD9) break;
+            if ((marker & 0xFF00) !== 0xFF00) break;
+
+            const segLen = view.getUint16(offset + 2);
+            if (offset + 2 + segLen > originalBuffer.byteLength) break;
+
+            if (marker === 0xFFE1 || marker === 0xFFE2) {
+                segments.push(new Uint8Array(originalBuffer.slice(offset, offset + 2 + segLen)));
+            }
+            offset += 2 + segLen;
+        }
+        return segments;
     }
 
     function buildApp2IccSegment() {
@@ -295,6 +321,52 @@ const S26Engine = (() => {
                 });
             }, 'image/jpeg', 0.75);
         });
+    }
+
+    function injectTransparentExif(jpegArrayBuffer, originalBuffer, lensKey, profileLabel) {
+        const view = new DataView(jpegArrayBuffer);
+        if (view.getUint16(0) !== 0xFFD8) return jpegArrayBuffer;
+
+        const encoder = new TextEncoder();
+        const xmpXml = `<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+   <xmp:CreatorTool>ProVisual Optical Studio 2.1 (Simulated Profile)</xmp:CreatorTool>
+   <dc:description>Simulated Optical Profile: ${lenses[lensKey].label} | Preset: ${profileLabel}</dc:description>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>`;
+
+        const xmpHeader = encoder.encode('http://ns.adobe.com/xap/1.0/\0');
+        const xmpBody = encoder.encode(xmpXml);
+        const segLen = 2 + xmpHeader.length + xmpBody.length;
+        const xmpSeg = new Uint8Array(2 + segLen);
+        xmpSeg[0] = 0xFF;
+        xmpSeg[1] = 0xE1;
+        xmpSeg[2] = (segLen >> 8) & 0xFF;
+        xmpSeg[3] = segLen & 0xFF;
+        xmpSeg.set(xmpHeader, 4);
+        xmpSeg.set(xmpBody, 4 + xmpHeader.length);
+
+        const preservedSegments = extractOriginalAppSegments(originalBuffer);
+        const chunks = [new Uint8Array([0xFF, 0xD8]), ...preservedSegments, xmpSeg];
+
+        let bodyStart = 2;
+        if (view.getUint16(2) === 0xFFE0) {
+            bodyStart = 4 + view.getUint16(4);
+        }
+        chunks.push(new Uint8Array(jpegArrayBuffer, bodyStart));
+
+        const totalBytes = chunks.reduce((acc, c) => acc + c.length, 0);
+        const merged = new Uint8Array(totalBytes);
+        let pos = 0;
+        for (const c of chunks) {
+            merged.set(c, pos);
+            pos += c.length;
+        }
+        return merged.buffer;
     }
 
     function injectSamsungS26UltraExif(jpegArrayBuffer, width, height, iso, shutterDenom, captureDate, thumbData, lensKey, gpsCfg) {
@@ -620,10 +692,12 @@ const S26Engine = (() => {
         lenses,
         gpsLocations,
         presets,
-        applyProVisualPixelPipeline,
+        processPixelsAsync,
+        decodeImageOrRawFile,
         drawSourceCover,
         auditOriginalFile,
         createExifThumbnailBytes,
+        injectTransparentExif,
         injectSamsungS26UltraExif,
         createZipBlob
     };

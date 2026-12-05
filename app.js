@@ -1,35 +1,28 @@
-(function setupPWA() {
-    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#09090d"/><circle cx="256" cy="256" r="150" fill="none" stroke="#38bdf8" stroke-width="24"/><circle cx="256" cy="256" r="78" fill="#1e293b" stroke="#6366f1" stroke-width="12"/></svg>`;
-    const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
-    const manifest = {
-        name: 'Galaxy S26 Ultra · Optical Studio',
-        short_name: 'S26U Camera',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#050507',
-        theme_color: '#050507',
-        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
-    };
-    const link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
-    document.head.appendChild(link);
-})();
+/* =========================================================================
+   REGISTRO PWA Y SERVICE WORKER OFICIAL
+   ========================================================================= */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+}
 
 let deferredPrompt = null;
 const installPwaBtn = document.getElementById('installPwaBtn');
 window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredPrompt = e;
-    installPwaBtn.style.display = 'inline-block';
+    if (installPwaBtn) installPwaBtn.style.display = 'inline-block';
 });
-installPwaBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    installPwaBtn.style.display = 'none';
-});
+if (installPwaBtn) {
+    installPwaBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installPwaBtn.style.display = 'none';
+    });
+}
 
 /* =========================================================================
    CAMBIO DE PESTAÑAS ENTRE APARTADO 1, 2 Y 3
@@ -47,7 +40,7 @@ tabBtns.forEach(btn => {
 });
 
 /* =========================================================================
-   LÓGICA APARTADO 1: RESTAURADOR, CLONADOR Y SUAVIZADOR DE ZONAS
+   LÓGICA APARTADO 1: RESTAURADOR Y CLONADOR LOCAL
    ========================================================================= */
 const editedInput = document.getElementById('editedInput');
 const realInput = document.getElementById('realInput');
@@ -67,7 +60,7 @@ const cloneHintBanner = document.getElementById('cloneHintBanner');
 const cloneHintText = document.getElementById('cloneHintText');
 const resetCloneSrcBtn = document.getElementById('resetCloneSrcBtn');
 
-const toolBtns = document.querySelectorAll('.tool-btn');
+const toolBtns = document.querySelectorAll('.tool-btn[data-mode]');
 const activeModeLabel = document.getElementById('activeModeLabel');
 const undoBtn = document.getElementById('undoBtn');
 const peekOrigBtn = document.getElementById('peekOrigBtn');
@@ -132,9 +125,7 @@ editedInput.addEventListener('change', async e => {
     editedCard.classList.add('loaded');
     editedStatus.textContent = `✓ ${editedImg.width}×${editedImg.height}`;
     initCanvases();
-    if (!realImg) {
-        setRestoreToolMode('clone');
-    }
+    if (!realImg) setRestoreToolMode('clone');
 });
 
 realInput.addEventListener('change', async e => {
@@ -156,18 +147,10 @@ function initCanvases() {
     const w = editedImg.width;
     const h = editedImg.height;
 
-    displayCanvas.width = w;
-    displayCanvas.height = h;
-    baseCanvas.width = w;
-    baseCanvas.height = h;
-    realMatchedCanvas.width = w;
-    realMatchedCanvas.height = h;
-    maskCanvas.width = w;
-    maskCanvas.height = h;
-    cloneCanvas.width = w;
-    cloneCanvas.height = h;
-    softenCanvas.width = w;
-    softenCanvas.height = h;
+    [displayCanvas, baseCanvas, realMatchedCanvas, maskCanvas, cloneCanvas, softenCanvas].forEach(c => {
+        c.width = w;
+        c.height = h;
+    });
 
     baseCtx.drawImage(editedImg, 0, 0, w, h);
     maskCtx.clearRect(0, 0, w, h);
@@ -204,11 +187,12 @@ function computeChannelStats(ctxTarget, w, h) {
     const gMean = gSum / count;
     const bMean = bSum / count;
 
-    const rStd = Math.sqrt(Math.max(1, rSq / count - rMean * rMean));
-    const gStd = Math.sqrt(Math.max(1, gSq / count - gMean * gMean));
-    const bStd = Math.sqrt(Math.max(1, bSq / count - bMean * bMean));
-
-    return { rMean, gMean, bMean, rStd, gStd, bStd };
+    return {
+        rMean, gMean, bMean,
+        rStd: Math.sqrt(Math.max(1, rSq / count - rMean * rMean)),
+        gStd: Math.sqrt(Math.max(1, gSq / count - gMean * gMean)),
+        bStd: Math.sqrt(Math.max(1, bSq / count - bMean * bMean))
+    };
 }
 
 function prepareRealMatchedLayer() {
@@ -323,11 +307,7 @@ function paintCloneStampAt(dstX, dstY) {
     const pCtx = patchCanvas.getContext('2d');
 
     const half = patchSize / 2;
-    pCtx.drawImage(
-        baseCanvas,
-        srcX - half, srcY - half, patchSize, patchSize,
-        0, 0, patchSize, patchSize
-    );
+    pCtx.drawImage(baseCanvas, srcX - half, srcY - half, patchSize, patchSize, 0, 0, patchSize, patchSize);
 
     pCtx.globalCompositeOperation = 'destination-in';
     const grad = pCtx.createRadialGradient(half, half, innerRadius, half, half, radius);
@@ -418,7 +398,7 @@ displayCanvas.addEventListener('pointerdown', e => {
         cloneSourceMarker.style.left = `${pt.clientRelX}px`;
         cloneSourceMarker.style.top = `${pt.clientRelY}px`;
         cloneSourceMarker.style.display = 'flex';
-        cloneHintText.textContent = 'Origen fijado (+). Ahora arrastra el dedo sobre el defecto para clonarlo.';
+        cloneHintText.textContent = 'Origen fijado (+). Ahora arrastra sobre el defecto para clonarlo.';
         return;
     }
 
@@ -466,10 +446,7 @@ function setRestoreToolMode(mode) {
     if (currentMode === 'erase') activeModeLabel.textContent = 'Borrando trazos aplicados';
 }
 
-toolBtns.forEach(btn => {
-    btn.addEventListener('click', () => setRestoreToolMode(btn.dataset.mode));
-});
-
+toolBtns.forEach(btn => btn.addEventListener('click', () => setRestoreToolMode(btn.dataset.mode)));
 brushSizeInput.addEventListener('input', () => { sizeVal.textContent = brushSizeInput.value + ' px'; });
 brushFeatherInput.addEventListener('input', () => { featherVal.textContent = brushFeatherInput.value + '%'; });
 
@@ -519,7 +496,7 @@ exportPngBtn.addEventListener('click', () => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Restaurada_PreISP_${Date.now()}.png`;
+        a.download = `Base_Limpia_${Date.now()}.png`;
         document.body.appendChild(a);
         a.click();
         setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
@@ -536,19 +513,36 @@ sendToStudioBtn.addEventListener('click', () => {
         handleFiles([restoredFile]);
     }, 'image/png');
 });
+
 /* =========================================================================
-   LÓGICA APARTADO 2: PROVISUAL OPTICAL STUDIO + EXIF SM-S948B
+   LÓGICA APARTADO 2: PROVISUAL OPTICAL STUDIO 2.2 (RAW/DNG + PROYECTOS + LOTES)
    ========================================================================= */
 const dropZone = document.getElementById('dropZone');
+const projectQuickBar = document.getElementById('projectQuickBar');
+const loadProjectInput = document.getElementById('loadProjectInput');
+const loadProjectInput2 = document.getElementById('loadProjectInput2');
+const saveProjectBtn = document.getElementById('saveProjectBtn');
+const exportProjectBtn2 = document.getElementById('exportProjectBtn2');
+const applyBatchAllBtn = document.getElementById('applyBatchAllBtn');
+
 const imageInput = document.getElementById('imageInput');
 const processingOverlay = document.getElementById('processingOverlay');
 const processingTitle = document.getElementById('processingTitle');
+const workerProgressText = document.getElementById('workerProgressText');
 const workspace = document.getElementById('workspace');
 const changePhotoBtn = document.getElementById('changePhotoBtn');
 const toggleAuditBtn = document.getElementById('toggleAuditBtn');
+const toggleDiagBtn = document.getElementById('toggleDiagBtn');
 const auditPanel = document.getElementById('auditPanel');
+const diagPanel = document.getElementById('diagPanel');
 const auditBeforeList = document.getElementById('auditBeforeList');
 const auditAfterList = document.getElementById('auditAfterList');
+
+const diagLumVal = document.getElementById('diagLumVal');
+const diagHiVal = document.getElementById('diagHiVal');
+const diagShadVal = document.getElementById('diagShadVal');
+const diagNoiseVal = document.getElementById('diagNoiseVal');
+const workerRenderTimeTag = document.getElementById('workerRenderTimeTag');
 
 const batchBar = document.getElementById('batchBar');
 const batchCountLabel = document.getElementById('batchCountLabel');
@@ -565,6 +559,7 @@ const downloadBtnText = document.getElementById('downloadBtnText');
 const zipBtnText = document.getElementById('zipBtnText');
 const hudLensSpec = document.getElementById('hudLensSpec');
 
+const exifModeBadge = document.getElementById('exifModeBadge');
 const exifLensTag = document.getElementById('exifLensTag');
 const exifIsoTag = document.getElementById('exifIsoTag');
 const exifShutterTag = document.getElementById('exifShutterTag');
@@ -578,12 +573,22 @@ const afterImg = document.getElementById('afterImg');
 const beforeOverlay = document.getElementById('beforeOverlay');
 const sliderLine = document.getElementById('sliderLine');
 const compareWrapper = document.getElementById('compareWrapper');
-const zoomToggleBtn = document.getElementById('zoomToggleBtn');
+const zoomModeBtns = document.querySelectorAll('.zoom-mode-btn');
 const holdOrigBtn = document.getElementById('holdOrigBtn');
+
+const profilesToggle = document.getElementById('profilesToggle');
+const profilesPanel = document.getElementById('profilesPanel');
+const profilesArrow = document.getElementById('profilesArrow');
+const customProfileName = document.getElementById('customProfileName');
+const saveProfileBtn = document.getElementById('saveProfileBtn');
+const savedProfilesList = document.getElementById('savedProfilesList');
+const historyList = document.getElementById('historyList');
+const historyCountHint = document.getElementById('historyCountHint');
 
 const metaToggle = document.getElementById('metaToggle');
 const metaPanel = document.getElementById('metaPanel');
 const metaArrow = document.getElementById('metaArrow');
+const exifPolicySelect = document.getElementById('exifPolicySelect');
 const exifDateTimeInput = document.getElementById('exifDateTimeInput');
 const gpsPresetSelect = document.getElementById('gpsPresetSelect');
 const customGpsBox = document.getElementById('customGpsBox');
@@ -629,7 +634,221 @@ let currentLensKey = 'wide';
 let currentPresetKey = 'direct';
 let currentExifParams = { iso: 160, shutterDenom: 100 };
 let renderTimeout = null;
-let isZoomed = false;
+let currentZoomMode = 'fit';
+let sessionHistory = [];
+
+const STORAGE_PROFILES_KEY = 'provisual_custom_profiles_v2';
+
+function getSavedProfiles() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_PROFILES_KEY) || '[]');
+    } catch (_) {
+        return [];
+    }
+}
+
+function renderSavedProfiles() {
+    const profiles = getSavedProfiles();
+    savedProfilesList.innerHTML = '';
+    if (!profiles.length) {
+        savedProfilesList.innerHTML = '<span style="font-size:0.72rem; color:#64748b;">No hay perfiles guardados aún.</span>';
+        return;
+    }
+
+    profiles.forEach((prof, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'profile-chip';
+        chip.innerHTML = `<span>${prof.name} (${prof.lens})</span><button title="Eliminar">×</button>`;
+        chip.querySelector('span').addEventListener('click', () => {
+            currentLensKey = prof.lens;
+            lensBtns.forEach(b => b.classList.toggle('active', b.dataset.lens === currentLensKey));
+            dofSlider.value = prof.dof;
+            tempSlider.value = prof.temp;
+            skinSlider.value = prof.skin;
+            grainSlider.value = prof.grain;
+            sharpSlider.value = prof.sharp;
+            hdrSlider.value = prof.hdr;
+            currentPresetKey = 'custom';
+            presetBtns.forEach(b => b.classList.remove('active'));
+            updateLabels();
+            scheduleProcess(true);
+        });
+        chip.querySelector('button').addEventListener('click', e => {
+            e.stopPropagation();
+            const updated = getSavedProfiles().filter((_, i) => i !== idx);
+            localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(updated));
+            renderSavedProfiles();
+        });
+        savedProfilesList.appendChild(chip);
+    });
+}
+
+saveProfileBtn.addEventListener('click', () => {
+    const name = customProfileName.value.trim() || `Perfil ${getSavedProfiles().length + 1}`;
+    const list = getSavedProfiles();
+    list.push({
+        name,
+        lens: currentLensKey,
+        dof: parseInt(dofSlider.value, 10),
+        temp: parseInt(tempSlider.value, 10),
+        skin: parseInt(skinSlider.value, 10),
+        grain: parseInt(grainSlider.value, 10),
+        sharp: parseInt(sharpSlider.value, 10),
+        hdr: parseInt(hdrSlider.value, 10)
+    });
+    localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(list));
+    customProfileName.value = '';
+    renderSavedProfiles();
+});
+
+renderSavedProfiles();
+
+function exportCurrentProjectFile() {
+    const activeItem = batchItems[activeIndex];
+    if (!activeItem) return;
+
+    const projectPayload = {
+        version: '2.2',
+        savedAt: new Date().toISOString(),
+        fileName: activeItem.fileName,
+        imageDataUrl: activeItem.dataUrl,
+        auditLogs: activeItem.auditLogs,
+        sensorSeed: activeItem.sensorSeed,
+        settings: {
+            resolution: currentResolution,
+            lens: currentLensKey,
+            preset: currentPresetKey,
+            exifPolicy: exifPolicySelect.value,
+            dateTime: exifDateTimeInput.value,
+            gpsPreset: gpsPresetSelect.value,
+            dof: dofSlider.value,
+            temp: tempSlider.value,
+            skin: skinSlider.value,
+            grain: grainSlider.value,
+            sharp: sharpSlider.value,
+            hdr: hdrSlider.value
+        },
+        history: sessionHistory
+    };
+
+    const blob = new Blob([JSON.stringify(projectPayload)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Proyecto_S26_${Date.now()}.s26proj`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 150);
+}
+
+async function importProjectFile(file) {
+    if (!file) return;
+    try {
+        const text = await file.text();
+        const proj = JSON.parse(text);
+        if (!proj.imageDataUrl || !proj.settings) {
+            alert('El archivo de proyecto no es válido.');
+            return;
+        }
+
+        const img = await new Promise(res => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.src = proj.imageDataUrl;
+        });
+
+        currentResolution = proj.settings.resolution || 'auto';
+        currentLensKey = proj.settings.lens || 'wide';
+        currentPresetKey = proj.settings.preset || 'custom';
+        exifPolicySelect.value = proj.settings.exifPolicy || 'transparent';
+        if (proj.settings.dateTime) exifDateTimeInput.value = proj.settings.dateTime;
+        gpsPresetSelect.value = proj.settings.gpsPreset || 'none';
+
+        dofSlider.value = proj.settings.dof;
+        tempSlider.value = proj.settings.temp;
+        skinSlider.value = proj.settings.skin;
+        grainSlider.value = proj.settings.grain;
+        sharpSlider.value = proj.settings.sharp;
+        hdrSlider.value = proj.settings.hdr;
+        updateLabels();
+
+        lensBtns.forEach(b => b.classList.toggle('active', b.dataset.lens === currentLensKey));
+        resBtns.forEach(b => b.classList.toggle('active', b.dataset.res === currentResolution));
+        presetBtns.forEach(b => b.classList.toggle('active', b.dataset.preset === currentPresetKey));
+
+        sessionHistory = Array.isArray(proj.history) ? proj.history : [];
+        renderHistoryList();
+
+        batchItems = [{
+            file: null,
+            img,
+            dataUrl: proj.imageDataUrl,
+            auditLogs: proj.auditLogs || ['Proyecto restaurado (.s26proj)'],
+            originalBuffer: null,
+            outputBlob: null,
+            fileName: proj.fileName || formatSamsungFileName(getSelectedDateObject(), 0, 'jpg'),
+            sensorSeed: proj.sensorSeed || 1337
+        }];
+
+        activeIndex = 0;
+        dropZone.style.display = 'none';
+        projectQuickBar.style.display = 'none';
+        renderBatchStrip();
+        await selectBatchItem(0);
+        workspace.style.display = 'block';
+        updateCompareSlider(50);
+    } catch (err) {
+        alert('No se pudo leer el archivo de proyecto.');
+    }
+}
+
+saveProjectBtn.addEventListener('click', exportCurrentProjectFile);
+exportProjectBtn2.addEventListener('click', exportCurrentProjectFile);
+loadProjectInput.addEventListener('change', e => importProjectFile(e.target.files[0]));
+loadProjectInput2.addEventListener('change', e => importProjectFile(e.target.files[0]));
+
+function pushHistoryState(label) {
+    const snap = {
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        label,
+        lens: currentLensKey,
+        res: currentResolution,
+        dof: dofSlider.value,
+        temp: tempSlider.value,
+        skin: skinSlider.value,
+        grain: grainSlider.value,
+        sharp: sharpSlider.value,
+        hdr: hdrSlider.value
+    };
+    sessionHistory.unshift(snap);
+    if (sessionHistory.length > 10) sessionHistory.pop();
+    renderHistoryList();
+}
+
+function renderHistoryList() {
+    historyCountHint.textContent = `${sessionHistory.length} estados`;
+    historyList.innerHTML = '';
+    sessionHistory.forEach(entry => {
+        const btn = document.createElement('button');
+        btn.className = 'history-chip';
+        btn.textContent = `${entry.time} · ${entry.label}`;
+        btn.addEventListener('click', () => {
+            currentLensKey = entry.lens;
+            currentResolution = entry.res;
+            lensBtns.forEach(b => b.classList.toggle('active', b.dataset.lens === currentLensKey));
+            resBtns.forEach(b => b.classList.toggle('active', b.dataset.res === currentResolution));
+            dofSlider.value = entry.dof;
+            tempSlider.value = entry.temp;
+            skinSlider.value = entry.skin;
+            grainSlider.value = entry.grain;
+            sharpSlider.value = entry.sharp;
+            hdrSlider.value = entry.hdr;
+            updateLabels();
+            if (batchItems[activeIndex]) processSingleItem(batchItems[activeIndex], true, false);
+        });
+        historyList.appendChild(btn);
+    });
+}
 
 function getActiveGpsConfig() {
     const key = gpsPresetSelect.value;
@@ -638,15 +857,8 @@ function getActiveGpsConfig() {
         const lat = parseFloat(String(customLatInput.value).replace(',', '.'));
         const lon = parseFloat(String(customLonInput.value).replace(',', '.'));
         const altRaw = parseFloat(String(customAltInput.value).replace(',', '.'));
-        if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-            return null;
-        }
-        return {
-            name: 'Personalizada',
-            lat,
-            lon,
-            alt: isFinite(altRaw) && altRaw >= 0 ? Math.round(altRaw) : 100
-        };
+        if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+        return { name: 'Personalizada', lat, lon, alt: isFinite(altRaw) && altRaw >= 0 ? Math.round(altRaw) : 100 };
     }
     return S26Engine.gpsLocations[key] || null;
 }
@@ -725,12 +937,12 @@ function drawHistogram(imageData) {
 });
 
 dropZone.addEventListener('drop', e => {
-    const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+    const files = Array.from(e.dataTransfer.files);
     if (files.length) handleFiles(files);
 });
 
 imageInput.addEventListener('change', e => {
-    const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
+    const files = Array.from(e.target.files);
     if (files.length) handleFiles(files);
 });
 
@@ -755,6 +967,16 @@ changePhotoBtn.addEventListener('click', () => imageInput.click());
 toggleAuditBtn.addEventListener('click', () => {
     const open = auditPanel.classList.toggle('open');
     toggleAuditBtn.classList.toggle('audit-active', open);
+});
+
+toggleDiagBtn.addEventListener('click', () => {
+    const open = diagPanel.classList.toggle('open');
+    toggleDiagBtn.classList.toggle('audit-active', open);
+});
+
+profilesToggle.addEventListener('click', () => {
+    const open = profilesPanel.classList.toggle('open');
+    profilesArrow.textContent = open ? '▲' : '▼';
 });
 
 metaToggle.addEventListener('click', () => {
@@ -800,39 +1022,53 @@ function getTargetDimensions(origW, origH, mode) {
 
 async function handleFiles(files) {
     dropZone.style.display = 'none';
+    projectQuickBar.style.display = 'none';
     workspace.style.display = 'none';
     processingOverlay.style.display = 'block';
     processingTitle.textContent = files.length > 1
-        ? `Reconstruyendo lote de ${files.length} fotos en S26 Ultra...`
-        : 'Reconstruyendo poros estocásticos y lectura ISOCELL...';
+        ? `Procesando lote de ${files.length} archivos en Web Worker...`
+        : 'Decodificando y procesando máscaras en Web Worker...';
 
     setNowDateTimeInput();
     const baseDate = getSelectedDateObject();
     batchItems = [];
+    sessionHistory = [];
 
     for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const auditLogs = await S26Engine.auditOriginalFile(file);
-        const dataUrl = await new Promise(res => {
-            const r = new FileReader();
-            r.onload = e => res(e.target.result);
-            r.readAsDataURL(file);
-        });
-        const img = await new Promise(res => {
-            const im = new Image();
-            im.onload = () => res(im);
-            im.src = dataUrl;
-        });
+        try {
+            const auditRes = await S26Engine.auditOriginalFile(file);
+            const decoded = await S26Engine.decodeImageOrRawFile(file);
+            if (decoded.rawMeta) {
+                auditRes.findings.unshift(`✓ ${decoded.rawMeta}`);
+            }
 
-        batchItems.push({
-            file,
-            img,
-            dataUrl,
-            auditLogs,
-            outputBlob: null,
-            fileName: formatSamsungFileName(baseDate, i, 'jpg'),
-            sensorSeed: Math.floor(Math.random() * 100000) + 1337
-        });
+            const img = await new Promise(res => {
+                const im = new Image();
+                im.onload = () => res(im);
+                im.src = decoded.dataUrl;
+            });
+
+            batchItems.push({
+                file,
+                img,
+                dataUrl: decoded.dataUrl,
+                auditLogs: auditRes.findings,
+                originalBuffer: decoded.isRaw ? null : auditRes.originalBuffer,
+                outputBlob: null,
+                fileName: formatSamsungFileName(baseDate, i, 'jpg'),
+                sensorSeed: Math.floor(Math.random() * 100000) + 1337
+            });
+        } catch (err) {
+            alert(err.message || `Error al abrir ${file.name}`);
+        }
+    }
+
+    if (!batchItems.length) {
+        processingOverlay.style.display = 'none';
+        dropZone.style.display = 'block';
+        projectQuickBar.style.display = 'flex';
+        return;
     }
 
     activeIndex = 0;
@@ -865,6 +1101,23 @@ function renderBatchStrip() {
     });
 }
 
+applyBatchAllBtn.addEventListener('click', async () => {
+    if (batchItems.length <= 1) return;
+    const origLabel = applyBatchAllBtn.textContent;
+    applyBatchAllBtn.disabled = true;
+
+    for (let i = 0; i < batchItems.length; i++) {
+        applyBatchAllBtn.textContent = `Aplicando ${i + 1}/${batchItems.length}...`;
+        await processSingleItem(batchItems[i], i === activeIndex, false);
+    }
+
+    applyBatchAllBtn.textContent = '✓ Lote Sincronizado';
+    setTimeout(() => {
+        applyBatchAllBtn.textContent = origLabel;
+        applyBatchAllBtn.disabled = false;
+    }, 1500);
+});
+
 async function selectBatchItem(index) {
     activeIndex = index;
     const item = batchItems[index];
@@ -878,7 +1131,7 @@ async function selectBatchItem(index) {
     origResTag.textContent = `${item.img.width}×${item.img.height}`;
     auditBeforeList.innerHTML = item.auditLogs.map(line => `<li>${line}</li>`).join('');
 
-    await processSingleItem(item, true);
+    await processSingleItem(item, true, true);
 }
 
 function analyzeSceneOpticsAndLight(img) {
@@ -888,9 +1141,7 @@ function analyzeSceneOpticsAndLight(img) {
     const sCtx = sampleCanvas.getContext('2d');
     sCtx.drawImage(img, 0, 0, 64, 64);
     const d = sCtx.getImageData(0, 0, 64, 64).data;
-    let sumLum = 0;
-    let sumR = 0;
-    let sumB = 0;
+    let sumLum = 0, sumR = 0, sumB = 0;
     const pixels = 64 * 64;
     for (let i = 0; i < d.length; i += 4) {
         sumR += d[i];
@@ -898,9 +1149,7 @@ function analyzeSceneOpticsAndLight(img) {
         sumLum += (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114);
     }
     const avgLum = (sumLum / pixels) / 255;
-    const avgR = sumR / pixels;
-    const avgB = sumB / pixels;
-    const warmthDiff = (avgR - avgB) / 255;
+    const warmthDiff = (sumR / pixels - sumB / pixels) / 255;
 
     let autoTemp = 0;
     if (warmthDiff < -0.02) autoTemp = 2;
@@ -915,47 +1164,44 @@ function analyzeSceneOpticsAndLight(img) {
     }
 }
 
-function processSingleItem(item, updateUI = true) {
-    return new Promise(resolve => {
-        const img = item.img;
-        const { w, h, label: resLabel, cropNative } = getTargetDimensions(img.width, img.height, currentResolution);
-        canvas.width = w;
-        canvas.height = h;
+async function processSingleItem(item, updateUI = true, recordHistory = true) {
+    const tStart = performance.now();
+    const img = item.img;
+    const { w, h, label: resLabel, cropNative } = getTargetDimensions(img.width, img.height, currentResolution);
+    canvas.width = w;
+    canvas.height = h;
 
-        const lensCfg = S26Engine.lenses[currentLensKey];
-        let autoSceneName = 'Manual';
+    const lensCfg = S26Engine.lenses[currentLensKey];
+    let autoSceneName = 'Manual';
 
-        if (S26Engine.presets[currentPresetKey]?.isAuto) {
-            const autoCfg = analyzeSceneOpticsAndLight(img);
-            currentExifParams = { iso: autoCfg.iso, shutterDenom: autoCfg.shutterDenom };
-            dofSlider.value = autoCfg.dof;
-            tempSlider.value = autoCfg.temp;
-            skinSlider.value = autoCfg.skin;
-            grainSlider.value = autoCfg.grain;
-            sharpSlider.value = autoCfg.sharp;
-            hdrSlider.value = autoCfg.hdr;
-            autoSceneName = autoCfg.sceneLabel;
-            updateLabels();
-        }
+    if (S26Engine.presets[currentPresetKey]?.isAuto) {
+        const autoCfg = analyzeSceneOpticsAndLight(img);
+        currentExifParams = { iso: autoCfg.iso, shutterDenom: autoCfg.shutterDenom };
+        dofSlider.value = autoCfg.dof;
+        tempSlider.value = autoCfg.temp;
+        skinSlider.value = autoCfg.skin;
+        grainSlider.value = autoCfg.grain;
+        sharpSlider.value = autoCfg.sharp;
+        hdrSlider.value = autoCfg.hdr;
+        autoSceneName = autoCfg.sceneLabel;
+        updateLabels();
+    }
 
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
-        if (cropNative) {
-            S26Engine.drawSourceCover(ctx, img, img.width, img.height, w, h, 0.06, 1.003);
-        } else {
-            const shakeX = (Math.random() - 0.5) * 0.4;
-            const shakeY = (Math.random() - 0.5) * 0.4;
-            ctx.save();
-            ctx.translate(w / 2 + shakeX, h / 2 + shakeY);
-            ctx.rotate((0.06 * Math.PI) / 180);
-            ctx.scale(1.003, 1.003);
-            ctx.drawImage(img, -w / 2, -h / 2, w, h);
-            ctx.restore();
-        }
+    if (cropNative) {
+        S26Engine.drawSourceCover(ctx, img, img.width, img.height, w, h, 0.05, 1.002);
+    } else {
+        ctx.drawImage(img, 0, 0, w, h);
+    }
 
-        const seed = (item.sensorSeed || 1731) | 0;
-        const imageData = S26Engine.applyProVisualPixelPipeline(ctx, w, h, {
+    const seed = (item.sensorSeed || 1731) | 0;
+    const { imageData, diagnostics } = await S26Engine.processPixelsAsync(
+        ctx,
+        w,
+        h,
+        {
             dofFalloff: parseInt(dofSlider.value, 10) / 100,
             tempShift: parseInt(tempSlider.value, 10),
             sharp: parseInt(sharpSlider.value, 10) / 100,
@@ -966,29 +1212,58 @@ function processSingleItem(item, updateUI = true) {
             vignetteStrength: lensCfg.vignette,
             staticSeed: seed,
             temporalSeed: seed
-        });
+        },
+        pct => {
+            if (workerProgressText) {
+                workerProgressText.textContent = `Procesando bloques en Web Worker: ${pct}%`;
+            }
+        }
+    );
 
-        if (updateUI) drawHistogram(imageData);
+    const elapsedMs = Math.round(performance.now() - tStart);
 
-        canvas.toBlob(async function(rawBlob) {
+    if (updateUI) {
+        drawHistogram(imageData);
+        diagLumVal.textContent = `${diagnostics.avgLumPct}%`;
+        diagHiVal.textContent = `${diagnostics.highlightClipPct}%`;
+        diagShadVal.textContent = `${diagnostics.shadowClipPct}%`;
+        diagNoiseVal.textContent = `${diagnostics.noiseIndex}`;
+        workerRenderTimeTag.textContent = `Worker: ${elapsedMs} ms`;
+    }
+
+    return new Promise(resolve => {
+        canvas.toBlob(async function (rawBlob) {
             const rawBuffer = await rawBlob.arrayBuffer();
             const thumbData = await S26Engine.createExifThumbnailBytes(canvas);
             const captureDate = new Date(getSelectedDateObject().getTime() + activeIndex * 2000);
             item.fileName = formatSamsungFileName(getSelectedDateObject(), activeIndex, 'jpg');
 
+            const policy = exifPolicySelect.value;
             const activeGps = getActiveGpsConfig();
-            const exifBuffer = S26Engine.injectSamsungS26UltraExif(
-                rawBuffer,
-                w,
-                h,
-                currentExifParams.iso,
-                currentExifParams.shutterDenom,
-                captureDate,
-                thumbData,
-                currentLensKey,
-                activeGps
-            );
-            const finalBlob = new Blob([exifBuffer], { type: 'image/jpeg' });
+            let finalExifBuffer;
+
+            if (policy === 'transparent') {
+                finalExifBuffer = S26Engine.injectTransparentExif(
+                    rawBuffer,
+                    item.originalBuffer,
+                    currentLensKey,
+                    autoSceneName
+                );
+            } else {
+                finalExifBuffer = S26Engine.injectSamsungS26UltraExif(
+                    rawBuffer,
+                    w,
+                    h,
+                    currentExifParams.iso,
+                    currentExifParams.shutterDenom,
+                    captureDate,
+                    thumbData,
+                    currentLensKey,
+                    activeGps
+                );
+            }
+
+            const finalBlob = new Blob([finalExifBuffer], { type: 'image/jpeg' });
             item.outputBlob = finalBlob;
 
             if (updateUI) {
@@ -1000,6 +1275,7 @@ function processSingleItem(item, updateUI = true) {
                 const tempStr = (t > 0 ? `+${t}` : t) + 'K';
 
                 fileMetaInfo.textContent = item.fileName;
+                exifModeBadge.textContent = policy === 'transparent' ? 'EXIF Transparente' : 'samsung SM-S948B';
                 exifLensTag.textContent = lensCfg.label;
                 hudLensSpec.textContent = lensCfg.label;
                 exifIsoTag.textContent = `ISO ${currentExifParams.iso}`;
@@ -1007,41 +1283,48 @@ function processSingleItem(item, updateUI = true) {
                 exifResTag.textContent = `${w}×${h}`;
                 exifAwbTag.textContent = `AWB ${tempStr}`;
 
-                afterBadge.textContent = `S26 ULTRA · ${resLabel.toUpperCase()}`;
-                downloadBtnText.textContent = `Descargar Foto S26 Ultra (${resLabel})`;
+                afterBadge.textContent = `PROVISUAL 2.2 · ${resLabel.toUpperCase()}`;
+                downloadBtnText.textContent = `Descargar Foto (${resLabel})`;
+
                 if (currentResolution === 'auto') {
                     autoResTag.textContent = resLabel;
-                    resDecisionHint.textContent = `Nativo Samsung: ${resLabel} (${w}×${h})`;
+                    resDecisionHint.textContent = `Nativo: ${resLabel} (${w}×${h})`;
                 } else {
                     autoResTag.textContent = '9:16 / 3:4';
                     resDecisionHint.textContent = `Seleccionado: ${w}×${h}`;
                 }
 
-                if (S26Engine.presets[currentPresetKey]?.isAuto) {
-                    autoOpticsTag.textContent = autoSceneName;
-                    opticsDecisionHint.textContent = `Auto: ${autoSceneName} · Poros ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
+                opticsDecisionHint.textContent = `Poros piel ${skinSlider.value}% · ISP ${sharpSlider.value}% · ${elapsedMs}ms`;
+
+                if (policy === 'transparent') {
+                    auditAfterList.innerHTML = `
+                        <li>✓ Política: Transparente y Verificable</li>
+                        <li>✓ Metadatos originales preservados</li>
+                        <li>✓ Etiqueta XMP: Perfil Simulado (${lensCfg.label})</li>
+                        <li>✓ Máscara selectiva piel/cabello aplicada</li>
+                        <li>✓ Salida: ${w}×${h} (${resLabel})</li>
+                    `;
                 } else {
-                    autoOpticsTag.textContent = 'Escena Auto';
-                    opticsDecisionHint.textContent = `Manual: Poros ${skinSlider.value}% · ISP ${sharpSlider.value}%`;
+                    const gpsAuditLine = activeGps
+                        ? `<li>✓ GPS EXIF: ${activeGps.lat.toFixed(4)}, ${activeGps.lon.toFixed(4)} (${activeGps.alt}m)</li>`
+                        : `<li>✓ GPS EXIF: Omitido (Privado)</li>`;
+                    auditAfterList.innerHTML = `
+                        <li>✓ EXIF JEITA: samsung SM-S948B</li>
+                        <li>✓ MakerNote Samsung (0x927C)</li>
+                        ${gpsAuditLine}
+                        <li>✓ Perfil Color: ICC sRGB (APP2)</li>
+                        <li>✓ IFD1 Thumb (${thumbData.w}×${thumbData.h})</li>
+                        <li>✓ Salida: ${w}×${h} (${resLabel})</li>
+                    `;
                 }
 
-                const gpsAuditLine = activeGps
-                    ? `<li>✓ GPS EXIF: ${activeGps.lat.toFixed(4)}, ${activeGps.lon.toFixed(4)} (${activeGps.alt}m)</li>`
-                    : `<li>✓ GPS EXIF: Omitido (Privado)</li>`;
-
-                auditAfterList.innerHTML = `
-                    <li>✓ EXIF JEITA: samsung SM-S948B</li>
-                    <li>✓ MakerNote Samsung (0x927C)</li>
-                    ${gpsAuditLine}
-                    <li>✓ Perfil Color: ICC sRGB (APP2)</li>
-                    <li>✓ IFD1 Thumb (${thumbData.w}×${thumbData.h}) + SubSec</li>
-                    <li>✓ Salida Nativa: ${w}×${h} (${resLabel})</li>
-                    <li>✓ Poros Blue-Noise + Protección Hebras</li>
-                `;
+                if (recordHistory) {
+                    pushHistoryState(`${lensCfg.label.split(' ')[0]} · Piel ${skinSlider.value}%`);
+                }
             }
 
             resolve(finalBlob);
-        }, 'image/jpeg', 0.92);
+        }, 'image/jpeg', 0.93);
     });
 }
 
@@ -1080,9 +1363,7 @@ function applyPreset(name) {
     scheduleProcess(true);
 }
 
-presetBtns.forEach(btn => {
-    btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
-});
+presetBtns.forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
 
 function updateLabels() {
     dofVal.textContent = dofSlider.value + '%';
@@ -1103,41 +1384,34 @@ function scheduleProcess(keepPreset = false) {
     clearTimeout(renderTimeout);
     renderTimeout = setTimeout(() => {
         if (batchItems[activeIndex]) {
-            processSingleItem(batchItems[activeIndex], true);
+            processSingleItem(batchItems[activeIndex], true, true);
         }
-    }, 80);
+    }, 90);
 }
 
 [dofSlider, tempSlider, skinSlider, grainSlider, sharpSlider, hdrSlider].forEach(sl => {
     sl.addEventListener('input', () => scheduleProcess(false));
 });
 
+exifPolicySelect.addEventListener('change', () => scheduleProcess(true));
+
 gpsPresetSelect.addEventListener('change', () => {
     customGpsBox.style.display = gpsPresetSelect.value === 'custom' ? 'block' : 'none';
     scheduleProcess(true);
 });
 
-customLatInput.addEventListener('input', () => {
-    const raw = customLatInput.value;
-    if (raw.includes(',')) {
-        const parts = raw.split(',');
-        if (parts.length >= 2) {
-            customLatInput.value = parts[0].trim();
-            customLonInput.value = parts[1].trim();
-        }
-    }
-    scheduleProcess(true);
-});
-
-[exifDateTimeInput, customLonInput, customAltInput].forEach(inp => {
+[exifDateTimeInput, customLatInput, customLonInput, customAltInput].forEach(inp => {
     inp.addEventListener('change', () => scheduleProcess(true));
-    inp.addEventListener('input', () => scheduleProcess(true));
 });
 
-zoomToggleBtn.addEventListener('click', () => {
-    isZoomed = !isZoomed;
-    compareWrapper.classList.toggle('zoom-active', isZoomed);
-    zoomToggleBtn.classList.toggle('active', isZoomed);
+zoomModeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentZoomMode = btn.dataset.zmode;
+        zoomModeBtns.forEach(b => b.classList.toggle('active', b.dataset.zmode === currentZoomMode));
+        compareWrapper.classList.remove('zoom-100', 'zoom-250');
+        if (currentZoomMode === '100') compareWrapper.classList.add('zoom-100');
+        if (currentZoomMode === '250') compareWrapper.classList.add('zoom-250');
+    });
 });
 
 ['mousedown', 'touchstart'].forEach(evt => {
@@ -1164,7 +1438,7 @@ function handleCompareMove(clientX, clientY) {
     const rect = compareWrapper.getBoundingClientRect();
     const px = ((clientX - rect.left) / rect.width) * 100;
     const py = ((clientY - rect.top) / rect.height) * 100;
-    if (isZoomed) {
+    if (currentZoomMode !== 'fit') {
         compareWrapper.style.setProperty('--zx', `${Math.max(0, Math.min(100, px))}%`);
         compareWrapper.style.setProperty('--zy', `${Math.max(0, Math.min(100, py))}%`);
     } else {
@@ -1173,13 +1447,13 @@ function handleCompareMove(clientX, clientY) {
 }
 
 compareWrapper.addEventListener('mousedown', e => { isDraggingCompare = true; handleCompareMove(e.clientX, e.clientY); });
-window.addEventListener('mousemove', e => { if (isDraggingCompare || isZoomed) handleCompareMove(e.clientX, e.clientY); });
+window.addEventListener('mousemove', e => { if (isDraggingCompare || currentZoomMode !== 'fit') handleCompareMove(e.clientX, e.clientY); });
 window.addEventListener('mouseup', () => { isDraggingCompare = false; });
 compareWrapper.addEventListener('touchstart', e => { isDraggingCompare = true; handleCompareMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
 window.addEventListener('touchmove', e => { if (isDraggingCompare) handleCompareMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
 window.addEventListener('touchend', () => { isDraggingCompare = false; });
 
-downloadBtn.addEventListener('click', function() {
+downloadBtn.addEventListener('click', function () {
     const item = batchItems[activeIndex];
     if (!item || !item.outputBlob) return;
     const url = URL.createObjectURL(item.outputBlob);
@@ -1192,7 +1466,7 @@ downloadBtn.addEventListener('click', function() {
     setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
 });
 
-copyClipBtn.addEventListener('click', async function() {
+copyClipBtn.addEventListener('click', async function () {
     try {
         const pngBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
@@ -1205,16 +1479,16 @@ copyClipBtn.addEventListener('click', async function() {
     }
 });
 
-downloadZipBtn.addEventListener('click', async function() {
+downloadZipBtn.addEventListener('click', async function () {
     if (batchItems.length <= 1) return;
     const originalText = zipBtnText.textContent;
-    zipBtnText.textContent = 'Generando ZIP...';
+    zipBtnText.textContent = 'Procesando Lote en Worker...';
     downloadZipBtn.disabled = true;
 
     const zipEntries = [];
     for (let i = 0; i < batchItems.length; i++) {
         activeIndex = i;
-        const blob = await processSingleItem(batchItems[i], i === batchItems.length - 1);
+        const blob = await processSingleItem(batchItems[i], i === batchItems.length - 1, false);
         const buf = await blob.arrayBuffer();
         zipEntries.push({ name: batchItems[i].fileName, buffer: buf });
     }
@@ -1224,7 +1498,7 @@ downloadZipBtn.addEventListener('click', async function() {
     const a = document.createElement('a');
     a.style.display = 'none';
     a.href = url;
-    a.download = `S26Ultra_Camera_${batchItems.length}_Fotos.zip`;
+    a.download = `ProVisual_Lote_${batchItems.length}_Fotos.zip`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 150);
@@ -1233,7 +1507,7 @@ downloadZipBtn.addEventListener('click', async function() {
     downloadZipBtn.disabled = false;
 });
 
-shareBtn.addEventListener('click', async function() {
+shareBtn.addEventListener('click', async function () {
     const item = batchItems[activeIndex];
     if (!item || !item.outputBlob) return;
     const file = new File([item.outputBlob], item.fileName, { type: 'image/jpeg' });
@@ -1247,8 +1521,9 @@ shareBtn.addEventListener('click', async function() {
         if (err.name !== 'AbortError') console.error(err);
     }
 });
+
 /* =========================================================================
-   LÓGICA APARTADO 3: CORRECCIÓN DE CALIDAD DE VIDEO FLUIDO (ORIGINAL + ANTI-DUPLICADOS TIKTOK)
+   LÓGICA APARTADO 3: ESTUDIO DE VIDEO UHD 4K (CLIPS < 3M · 38 MBPS + WAKE LOCK)
    ========================================================================= */
 const videoDropZone = document.getElementById('videoDropZone');
 const videoInput = document.getElementById('videoInput');
@@ -1258,6 +1533,7 @@ const videoPreviewCanvas = document.getElementById('videoPreviewCanvas');
 const vpCtx = videoPreviewCanvas.getContext('2d', { alpha: false });
 
 const videoFileNameTag = document.getElementById('videoFileNameTag');
+const videoCodecChip = document.getElementById('videoCodecChip');
 const videoResChip = document.getElementById('videoResChip');
 const videoDurChip = document.getElementById('videoDurChip');
 const videoFpsChip = document.getElementById('videoFpsChip');
@@ -1268,9 +1544,10 @@ const videoTimeLabel = document.getElementById('videoTimeLabel');
 const videoPreviewBadge = document.getElementById('videoPreviewBadge');
 
 const videoResBtns = document.querySelectorAll('.video-res-btn');
-const videoAutoResTag = document.getElementById('videoAutoResTag');
+const videoBpsBtns = document.querySelectorAll('.video-bps-btn');
 const videoOrigResTag = document.getElementById('videoOrigResTag');
 const videoResHint = document.getElementById('videoResHint');
+const videoBitrateHint = document.getElementById('videoBitrateHint');
 
 const videoManualToggle = document.getElementById('videoManualToggle');
 const videoManualPanel = document.getElementById('videoManualPanel');
@@ -1303,33 +1580,33 @@ const shareVideoBtn = document.getElementById('shareVideoBtn');
 const TARGET_VIDEO_FPS = 60;
 
 let currentVideoUrl = null;
-let currentVideoResMode = 'auto';
+let currentVideoResMode = 'uhd916';
+let currentVideoBitrate = 38_000_000;
 let isVideoPeekingOrig = false;
 let isRenderingVideo = false;
 let lastRenderedVideoBlob = null;
 let lastRenderedVideoName = '';
 let previewAnimId = null;
+let wakeLockSentinel = null;
 
 let sharedAudioCtx = null;
 let sharedSourceNode = null;
 
-let uniqueExportSignature = {
-    scale: 1.012,
-    angleDeg: 0.09,
-    contrastOffset: 2,
-    saturateOffset: 2,
-    bitrate: 24_350_000
-};
+async function requestScreenWakeLock() {
+    try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+        }
+    } catch (_) {}
+}
 
-function regenerateUniqueSignature() {
-    const sign = Math.random() < 0.5 ? -1 : 1;
-    uniqueExportSignature = {
-        scale: 1.008 + Math.random() * 0.009,
-        angleDeg: sign * (0.06 + Math.random() * 0.08),
-        contrastOffset: 1 + Math.floor(Math.random() * 3),
-        saturateOffset: 1 + Math.floor(Math.random() * 3),
-        bitrate: 23_500_000 + Math.floor(Math.random() * 1_600_000)
-    };
+async function releaseScreenWakeLock() {
+    try {
+        if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+        }
+    } catch (_) {}
 }
 
 videoManualToggle.addEventListener('click', () => {
@@ -1359,50 +1636,30 @@ changeVideoBtn.addEventListener('click', () => {
 });
 
 function getVideoTargetDimensions(vw, vh, mode) {
-    const isLandscape = vw > vh;
-    const maxLongSide = 1920;
+    if (mode === 'uhd916') return { w: 2160, h: 3840, label: '9:16 4K UHD' };
+    if (mode === 'uhd169') return { w: 3840, h: 2160, label: '16:9 4K UHD' };
+    if (mode === 'fhd916') return { w: 1080, h: 1920, label: '9:16 FHD' };
 
-    if (mode === 'auto' || mode === 'uhd916' || mode === 'uhd169') {
-        const useLandscape = mode === 'uhd169' ? true : (mode === 'uhd916' ? false : isLandscape);
-        return useLandscape
-            ? { w: 1920, h: 1080, label: '16:9 FHD Fluido' }
-            : { w: 1080, h: 1920, label: '9:16 FHD Fluido' };
-    }
-
-    const scale = Math.min(1, maxLongSide / Math.max(vw, vh));
     return {
-        w: Math.max(2, Math.round((vw * scale) / 2) * 2),
-        h: Math.max(2, Math.round((vh * scale) / 2) * 2),
-        label: 'Original Fluido'
+        w: Math.max(2, Math.round(vw / 2) * 2),
+        h: Math.max(2, Math.round(vh / 2) * 2),
+        label: 'Original Sin Recorte'
     };
 }
 
-function autoCalibrateVideoFromFrame() {
-    const sCanvas = document.createElement('canvas');
-    sCanvas.width = 48;
-    sCanvas.height = 48;
-    const sCtx = sCanvas.getContext('2d');
-    sCtx.drawImage(sourceVideoEl, 0, 0, 48, 48);
-    const d = sCtx.getImageData(0, 0, 48, 48).data;
+function updateVideoStatusBadges() {
+    const mbps = (currentVideoBitrate / 1_000_000).toFixed(1);
+    const w = videoPreviewCanvas.width;
+    const h = videoPreviewCanvas.height;
+    const dur = sourceVideoEl.duration || 0;
+    const estMB = dur > 0 ? ` · ~${Math.round((currentVideoBitrate / 8 / 1024 / 1024) * dur)} MB` : '';
 
-    let sumLum = 0, sumR = 0, sumB = 0;
-    const pixels = 48 * 48;
-    for (let i = 0; i < d.length; i += 4) {
-        sumR += d[i];
-        sumB += d[i + 2];
-        sumLum += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-    }
-
-    const avgLum = (sumLum / pixels) / 255;
-    const warmthDiff = (sumR / pixels - sumB / pixels) / 255;
-
-    vTempSlider.value = warmthDiff < -0.02 ? 2 : (warmthDiff > 0.14 ? -2 : 0);
-    vSkinSlider.value = avgLum > 0.5 ? 18 : 24;
-    vGrainSlider.value = 6;
-    vSharpSlider.value = 10;
-    vHdrSlider.value = avgLum < 0.4 ? 8 : 5;
-    vDofSlider.value = 10;
-    updateVideoLabels();
+    videoResChip.textContent = `${w}×${h}`;
+    videoFpsChip.textContent = `${TARGET_VIDEO_FPS} FPS · ${mbps} Mbps`;
+    videoResHint.textContent = `Salida real ${w}×${h} @ ${mbps} Mbps${estMB}`;
+    videoBitrateHint.textContent = `${mbps} Mbps Reales${estMB}`;
+    videoPreviewBadge.textContent = `${w >= 2160 ? 'UHD 4K' : 'FHD'} · ${mbps} MBPS REAL`;
+    renderVideoBtnText.textContent = `Exportar Video (${w}×${h} · ${mbps} Mbps${estMB})`;
 }
 
 function formatTimeSec(sec) {
@@ -1412,12 +1669,29 @@ function formatTimeSec(sec) {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function getBestSupportedVideoFormat() {
+    const candidates = [
+        { mime: 'video/mp4;codecs=avc1.640033,mp4a.40.2', ext: 'mp4', label: 'MP4 H.264 High' },
+        { mime: 'video/mp4;codecs=avc1.4D402A,mp4a.40.2', ext: 'mp4', label: 'MP4 H.264 Main' },
+        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: 'MP4 H.264' },
+        { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
+        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WebM VP9' },
+        { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WebM VP8' },
+        { mime: 'video/webm', ext: 'webm', label: 'WebM' }
+    ];
+    for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) {
+            return c;
+        }
+    }
+    return { mime: '', ext: 'webm', label: 'Default' };
+}
+
 function loadVideoFile(file) {
     if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
     currentVideoUrl = URL.createObjectURL(file);
     lastRenderedVideoBlob = null;
     shareVideoBtn.style.display = 'none';
-    regenerateUniqueSignature();
 
     sourceVideoEl.removeAttribute('muted');
     sourceVideoEl.muted = false;
@@ -1430,31 +1704,28 @@ function loadVideoFile(file) {
         const rawDur = sourceVideoEl.duration || 1;
         videoOrigResTag.textContent = `${vw}×${vh}`;
 
+        currentVideoResMode = vw > vh ? 'uhd169' : 'uhd916';
+        videoResBtns.forEach(b => b.classList.toggle('active', b.dataset.vres === currentVideoResMode));
+
         const target = getVideoTargetDimensions(vw, vh, currentVideoResMode);
         videoPreviewCanvas.width = target.w;
         videoPreviewCanvas.height = target.h;
-        videoResChip.textContent = `${target.w}×${target.h}`;
-        videoAutoResTag.textContent = target.label;
-        videoDurChip.textContent = `${rawDur.toFixed(1)}s (Original)`;
-        videoFpsChip.textContent = 'Fluido · Firma Única + Audio';
+        videoDurChip.textContent = `${rawDur.toFixed(1)}s`;
         videoTimeLabel.textContent = `00:00 / ${formatTimeSec(rawDur)}`;
 
-        const ext = getBestSupportedVideoFormat().ext;
-        lastRenderedVideoName = formatSamsungFileName(getSelectedDateObject(), 0, ext);
+        const fmt = getBestSupportedVideoFormat();
+        videoCodecChip.textContent = fmt.label;
+        lastRenderedVideoName = formatSamsungFileName(getSelectedDateObject(), 0, fmt.ext);
         videoFileNameTag.textContent = lastRenderedVideoName;
 
+        updateVideoStatusBadges();
         videoDropZone.style.display = 'none';
         videoWorkspace.style.display = 'block';
 
         sourceVideoEl.currentTime = Math.min(0.1, rawDur * 0.05);
     };
 
-    let firstSeekDone = false;
     sourceVideoEl.onseeked = () => {
-        if (!firstSeekDone) {
-            firstSeekDone = true;
-            autoCalibrateVideoFromFrame();
-        }
         if (!isRenderingVideo && sourceVideoEl.paused) {
             renderCleanQualityFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
         }
@@ -1475,10 +1746,11 @@ function renderCleanQualityFrame(ctxTarget, w, h, isExporting) {
         const sharpVal = parseInt(vSharpSlider.value, 10);
         const tempVal = parseInt(vTempSlider.value, 10);
         const skinVal = parseInt(vSkinSlider.value, 10);
+        const oisActive = vOisCheck && vOisCheck.checked;
 
-        const contrastPct = 100 + uniqueExportSignature.contrastOffset + Math.round(hdrVal * 0.28 + sharpVal * 0.2);
-        const saturatePct = 100 + uniqueExportSignature.saturateOffset + Math.round(hdrVal * 0.22 + skinVal * 0.08);
-        const brightnessPct = 101 + Math.round(hdrVal * 0.1);
+        const contrastPct = 101 + Math.round(hdrVal * 0.26 + sharpVal * 0.18);
+        const saturatePct = 101 + Math.round(hdrVal * 0.20 + skinVal * 0.08);
+        const brightnessPct = 100 + Math.round(hdrVal * 0.08);
         const sepiaPct = tempVal > 0 ? Math.min(10, Math.round(tempVal * 0.4)) : 0;
         const hueDeg = tempVal < 0 ? Math.max(-8, Math.round(tempVal * 0.35)) : 0;
 
@@ -1490,8 +1762,8 @@ function renderCleanQualityFrame(ctxTarget, w, h, isExporting) {
             vh,
             w,
             h,
-            uniqueExportSignature.angleDeg,
-            uniqueExportSignature.scale
+            oisActive ? 0.03 : 0,
+            oisActive ? 1.003 : 1.0
         );
     } else {
         ctxTarget.filter = 'none';
@@ -1551,7 +1823,7 @@ videoPlayPauseBtn.addEventListener('click', async () => {
     videoCompareOrigBtn.addEventListener(evt, () => {
         isVideoPeekingOrig = false;
         videoCompareOrigBtn.classList.remove('active');
-        videoPreviewBadge.textContent = 'CALIDAD CORREGIDA · FIRMA ÚNICA';
+        updateVideoStatusBadges();
         if (sourceVideoEl.paused) {
             renderCleanQualityFrame(vpCtx, videoPreviewCanvas.width, videoPreviewCanvas.height, false);
         }
@@ -1566,11 +1838,19 @@ videoResBtns.forEach(btn => {
         const target = getVideoTargetDimensions(sourceVideoEl.videoWidth, sourceVideoEl.videoHeight, currentVideoResMode);
         videoPreviewCanvas.width = target.w;
         videoPreviewCanvas.height = target.h;
-        videoResChip.textContent = `${target.w}×${target.h}`;
-        videoResHint.textContent = `Salida Fluida: ${target.w}×${target.h}`;
+        updateVideoStatusBadges();
         if (sourceVideoEl.paused) {
             renderCleanQualityFrame(vpCtx, target.w, target.h, false);
         }
+    });
+});
+
+videoBpsBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (isRenderingVideo) return;
+        currentVideoBitrate = parseInt(btn.dataset.bps, 10);
+        videoBpsBtns.forEach(b => b.classList.toggle('active', b.dataset.bps === btn.dataset.bps));
+        updateVideoStatusBadges();
     });
 });
 
@@ -1593,34 +1873,18 @@ function updateVideoLabels() {
     });
 });
 
-function getBestSupportedVideoFormat() {
-    const candidates = [
-        { mime: 'video/mp4;codecs=avc1.640033,mp4a.40.2', ext: 'mp4' },
-        { mime: 'video/mp4;codecs=avc1.4D402A,mp4a.40.2', ext: 'mp4' },
-        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
-        { mime: 'video/mp4', ext: 'mp4' },
-        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
-        { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
-        { mime: 'video/webm', ext: 'webm' }
-    ];
-    for (const c of candidates) {
-        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) {
-            return c;
-        }
-    }
-    return { mime: '', ext: 'webm' };
-}
-
 renderVideoBtn.addEventListener('click', async () => {
     if (isRenderingVideo || !sourceVideoEl.src) return;
     isRenderingVideo = true;
     renderVideoBtn.disabled = true;
-    renderVideoBtnText.textContent = 'Exportando Video Único con Audio...';
+    await requestScreenWakeLock();
+
+    const mbps = (currentVideoBitrate / 1_000_000).toFixed(1);
+    renderVideoBtnText.textContent = `Exportando ${videoPreviewCanvas.width}×${videoPreviewCanvas.height} @ ${mbps} Mbps...`;
     videoProgressWrap.style.display = 'block';
     videoProgressFill.style.width = '0%';
     videoProgressPct.textContent = '0%';
-
-    regenerateUniqueSignature();
+    videoProgressLabel.textContent = `Renderizando (pantalla activa) · ${mbps} Mbps...`;
 
     sourceVideoEl.pause();
     sourceVideoEl.loop = false;
@@ -1638,13 +1902,9 @@ renderVideoBtn.addEventListener('click', async () => {
 
     const exactDuration = Math.max(0.1, sourceVideoEl.duration || 1);
 
-    const canvasStream = videoPreviewCanvas.captureStream(TARGET_VIDEO_FPS);
-    const combinedStream = new MediaStream();
-    canvasStream.getVideoTracks().forEach(track => combinedStream.addTrack(track));
-
     let destNode = null;
-    let filterNode = null;
     let gainNode = null;
+    const audioTracks = [];
 
     try {
         if (!sharedAudioCtx) {
@@ -1655,42 +1915,22 @@ renderVideoBtn.addEventListener('click', async () => {
             await sharedAudioCtx.resume();
         }
 
-        filterNode = sharedAudioCtx.createBiquadFilter();
-        filterNode.type = 'lowpass';
-        filterNode.frequency.value = 18200 + Math.floor(Math.random() * 600);
-
         gainNode = sharedAudioCtx.createGain();
-        gainNode.gain.value = 0.99 + Math.random() * 0.008;
+        gainNode.gain.value = 1.0;
 
         destNode = sharedAudioCtx.createMediaStreamDestination();
-        sharedSourceNode.connect(filterNode);
-        filterNode.connect(gainNode);
+        sharedSourceNode.connect(gainNode);
         gainNode.connect(destNode);
-        gainNode.connect(sharedAudioCtx.destination);
 
-        destNode.stream.getAudioTracks().forEach(track => combinedStream.addTrack(track));
-    } catch (err) {
+        destNode.stream.getAudioTracks().forEach(track => audioTracks.push(track));
+    } catch (_) {
         const rawStream = sourceVideoEl.captureStream
             ? sourceVideoEl.captureStream()
             : (sourceVideoEl.mozCaptureStream ? sourceVideoEl.mozCaptureStream() : null);
         if (rawStream) {
-            rawStream.getAudioTracks().forEach(track => combinedStream.addTrack(track));
+            rawStream.getAudioTracks().forEach(track => audioTracks.push(track));
         }
     }
-
-    const recorderOptions = formatInfo.mime
-        ? { mimeType: formatInfo.mime, videoBitsPerSecond: uniqueExportSignature.bitrate, audioBitsPerSecond: 256_000 }
-        : { videoBitsPerSecond: uniqueExportSignature.bitrate, audioBitsPerSecond: 256_000 };
-
-    const recorder = new MediaRecorder(combinedStream, recorderOptions);
-    const chunks = [];
-    recorder.ondataavailable = e => {
-        if (e.data && e.data.size > 0) chunks.push(e.data);
-    };
-
-    const recordingStopped = new Promise(resolve => {
-        recorder.onstop = resolve;
-    });
 
     sourceVideoEl.currentTime = 0;
     await new Promise(res => {
@@ -1702,8 +1942,29 @@ renderVideoBtn.addEventListener('click', async () => {
     });
 
     renderCleanQualityFrame(vpCtx, outW, outH, true);
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-    recorder.start();
+    const canvasStream = videoPreviewCanvas.captureStream(TARGET_VIDEO_FPS);
+    const combinedStream = new MediaStream();
+    canvasStream.getVideoTracks().forEach(track => combinedStream.addTrack(track));
+    audioTracks.forEach(track => combinedStream.addTrack(track));
+
+    const recorderOptions = formatInfo.mime
+        ? { mimeType: formatInfo.mime, videoBitsPerSecond: currentVideoBitrate, audioBitsPerSecond: 256_000 }
+        : { videoBitsPerSecond: currentVideoBitrate, audioBitsPerSecond: 256_000 };
+
+    const recorder = new MediaRecorder(combinedStream, recorderOptions);
+    const chunks = [];
+    recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const recordingStopped = new Promise(resolve => {
+        recorder.onstop = resolve;
+    });
+
+    recorder.start(250);
+    await new Promise(r => setTimeout(r, 80));
     await sourceVideoEl.play();
 
     await new Promise(resolve => {
@@ -1723,9 +1984,9 @@ renderVideoBtn.addEventListener('click', async () => {
                 sourceVideoEl.pause();
                 finishRender();
             }
-        }, 80);
+        }, 60);
 
-        function renderLoop() {
+        function onFrameStep() {
             if (finished) return;
             if (sourceVideoEl.paused || sourceVideoEl.ended) {
                 finishRender();
@@ -1736,10 +1997,19 @@ renderVideoBtn.addEventListener('click', async () => {
             videoProgressFill.style.width = `${pct}%`;
             videoProgressPct.textContent = `${pct}%`;
             videoTimeLabel.textContent = `${formatTimeSec(sourceVideoEl.currentTime)} / ${formatTimeSec(exactDuration)}`;
-            requestAnimationFrame(renderLoop);
+
+            if (typeof sourceVideoEl.requestVideoFrameCallback === 'function') {
+                sourceVideoEl.requestVideoFrameCallback(onFrameStep);
+            } else {
+                requestAnimationFrame(onFrameStep);
+            }
         }
 
-        requestAnimationFrame(renderLoop);
+        if (typeof sourceVideoEl.requestVideoFrameCallback === 'function') {
+            sourceVideoEl.requestVideoFrameCallback(onFrameStep);
+        } else {
+            requestAnimationFrame(onFrameStep);
+        }
     });
 
     renderCleanQualityFrame(vpCtx, outW, outH, true);
@@ -1750,14 +2020,15 @@ renderVideoBtn.addEventListener('click', async () => {
     await recordingStopped;
 
     try {
-        if (sharedSourceNode && filterNode) sharedSourceNode.disconnect(filterNode);
-        if (filterNode) filterNode.disconnect();
+        if (sharedSourceNode && gainNode) sharedSourceNode.disconnect(gainNode);
         if (gainNode) gainNode.disconnect();
     } catch (_) {}
 
+    await releaseScreenWakeLock();
+
     videoProgressFill.style.width = '100%';
     videoProgressPct.textContent = '100%';
-    videoProgressLabel.textContent = `✓ Video único listo (${exactDuration.toFixed(1)}s, con sonido original)`;
+    videoProgressLabel.textContent = `✓ Exportado (${outW}×${outH} @ ${mbps} Mbps, con audio)`;
 
     const finalVideoBlob = new Blob(chunks, { type: formatInfo.mime || 'video/mp4' });
     lastRenderedVideoBlob = finalVideoBlob;
@@ -1777,7 +2048,7 @@ renderVideoBtn.addEventListener('click', async () => {
     shareVideoBtn.style.display = 'flex';
     isRenderingVideo = false;
     renderVideoBtn.disabled = false;
-    renderVideoBtnText.textContent = 'Exportar Video Corregido';
+    updateVideoStatusBadges();
 });
 
 shareVideoBtn.addEventListener('click', async () => {

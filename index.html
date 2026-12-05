@@ -6,7 +6,8 @@
     <meta name="theme-color" content="#050507">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Galaxy S26 Ultra · ProVisual Optical Studio</title>
+    <title>Galaxy S26 Ultra · ProVisual Optical Studio 2.2</title>
+    <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +19,7 @@
     <div class="hud-topbar">
         <div class="brand-pill">
             <span class="live-dot"></span>
-            GALAXY S26 ULTRA · SUITE PROVISUAL
+            GALAXY S26 ULTRA · PROVISUAL 2.2
         </div>
         <div class="hud-actions">
             <span class="sensor-spec" id="hudLensSpec">23mm f/1.7</span>
@@ -33,11 +34,11 @@
         </button>
         <button class="module-tab-btn active" id="tabStudioBtn" data-target="viewStudio">
             <strong>2. Estudio Foto</strong>
-            <span>Poros + EXIF S26U</span>
+            <span>RAW · Worker · Lotes</span>
         </button>
         <button class="module-tab-btn" id="tabVideoBtn" data-target="viewVideo">
             <strong>3. Estudio Video</strong>
-            <span>Auto UHD + Audio</span>
+            <span>UHD 4K · Clips < 3m</span>
         </button>
     </div>
 
@@ -135,7 +136,7 @@
 
             <button class="btn-send-isp" id="sendToStudioBtn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                <span>Enviar Directo al Estudio Óptico S26 →</span>
+                <span>Enviar Directo al Estudio Óptico 2.2 →</span>
             </button>
 
             <button class="btn-copy-clip" id="exportPngBtn" style="width:100%;">
@@ -146,12 +147,12 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- APARTADO 2: PROVISUAL OPTICAL STUDIO + EXIF SM-S948B                  -->
+    <!-- APARTADO 2: PROVISUAL OPTICAL STUDIO 2.2                              -->
     <!-- ===================================================================== -->
     <div class="module-view active" id="viewStudio">
         <div class="header">
-            <h1>ProVisual Optical Studio</h1>
-            <p class="subtitle">Reconstrucción de <strong style="color:#cbd5e1;">poros estocásticos</strong>, protección de <strong style="color:#cbd5e1;">vello natural</strong> y metadatos <strong style="color:#cbd5e1;">EXIF SM-S948B</strong>.</p>
+            <h1>ProVisual Optical Studio 2.2</h1>
+            <p class="subtitle">Soporte <strong style="color:#cbd5e1;">RAW / DNG</strong>, procesamiento por bloques en <strong style="color:#cbd5e1;">Web Worker</strong>, inspección <strong style="color:#cbd5e1;">A/B 100%</strong> y gestión de proyectos.</p>
         </div>
 
         <label class="drop-zone" id="dropZone">
@@ -165,30 +166,37 @@
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 </div>
             </div>
-            <div class="drop-title">Cargar o pegar fotografía (Ctrl+V)</div>
-            <div class="drop-hint">Poros Estocásticos · Protección de Vello · Proporción 9:16 / 3:4 · EXIF</div>
+            <div class="drop-title">Cargar foto, RAW/DNG o pegar (Ctrl+V)</div>
+            <div class="drop-hint">JPG · PNG · WebP · DNG / RAW · Proyectos .s26proj</div>
 
             <div class="spec-chips">
-                <span class="spec-chip">POROS BLUE-NOISE</span>
-                <span class="spec-chip">PROTECCIÓN HEBRAS</span>
-                <span class="spec-chip">9:16 / 3:4 NATIVO</span>
-                <span class="spec-chip">EXIF SM-S948B</span>
+                <span class="spec-chip">RAW / DNG READY</span>
+                <span class="spec-chip">INSPECCIÓN A/B 100%</span>
+                <span class="spec-chip">PROYECTOS .S26PROJ</span>
+                <span class="spec-chip">LOTES EN PARALELO</span>
             </div>
-            <input type="file" id="imageInput" accept="image/*" multiple>
+            <input type="file" id="imageInput" accept="image/*,.dng,.raw,.arw,.cr2,.nef" multiple>
         </label>
+
+        <div class="project-quick-bar" id="projectQuickBar">
+            <label class="mini-action-btn" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                <span>📂 Abrir Proyecto (.s26proj)</span>
+                <input type="file" id="loadProjectInput" accept=".s26proj,.json">
+            </label>
+        </div>
 
         <div class="processing-overlay" id="processingOverlay">
             <div class="scan-beam"></div>
             <div class="spinner"></div>
-            <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Reconstruyendo poros estocásticos y lectura ISOCELL...</div>
-            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;">Rompiendo suavizado en piel y protegiendo hebras naturales</div>
+            <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 4px;" id="processingTitle">Procesando bloques en Web Worker...</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #7dd3fc;" id="workerProgressText">Calculando máscaras de piel, bordes Sobel y poros estocásticos</div>
         </div>
 
         <div id="workspace">
             <div class="batch-bar" id="batchBar">
                 <div class="batch-header">
                     <span id="batchCountLabel">Lote activo: 2 fotos</span>
-                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.68rem;">Toca para ver</span>
+                    <button class="mini-btn" id="applyBatchAllBtn" style="border-color:#38bdf8; color:#7dd3fc;">Aplicar Perfil a Todo el Lote</button>
                 </div>
                 <div class="batch-thumbs" id="batchThumbs"></div>
             </div>
@@ -197,16 +205,18 @@
                 <div class="telemetry-top">
                     <div class="status-badge">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                        <span id="fileMetaInfo">20261203_210000.jpg</span>
+                        <span id="fileMetaInfo">20261205_170500.jpg</span>
                     </div>
                     <div class="top-mini-btns">
+                        <button class="mini-action-btn" id="saveProjectBtn" title="Guardar proyecto completo">Guardar Proy.</button>
+                        <button class="mini-action-btn" id="toggleDiagBtn">Diagnóstico</button>
                         <button class="mini-action-btn" id="toggleAuditBtn">Auditoría EXIF</button>
                         <button class="mini-action-btn" id="changePhotoBtn">+ Fotos</button>
                     </div>
                 </div>
                 <div class="telemetry-bottom-row">
                     <div class="exif-grid">
-                        <span class="exif-chip highlight">samsung SM-S948B</span>
+                        <span class="exif-chip highlight" id="exifModeBadge">EXIF Transparente</span>
                         <span class="exif-chip" id="exifLensTag">23mm · f/1.7</span>
                         <span class="exif-chip" id="exifIsoTag">ISO 160</span>
                         <span class="exif-chip" id="exifShutterTag">1/100s</span>
@@ -219,10 +229,37 @@
                 </div>
             </div>
 
+            <!-- Panel Diagnóstico Óptico -->
+            <div class="audit-panel" id="diagPanel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong style="color:#38bdf8; font-size:0.78rem;">DIAGNÓSTICO DE IMAGEN EN TIEMPO REAL</strong>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:#64748b;" id="workerRenderTimeTag">Worker: -- ms</span>
+                </div>
+                <div class="diag-grid">
+                    <div class="diag-metric">
+                        <span>Luminancia Media</span>
+                        <strong id="diagLumVal">--%</strong>
+                    </div>
+                    <div class="diag-metric">
+                        <span>Altas Luces Recortadas</span>
+                        <strong id="diagHiVal">--%</strong>
+                    </div>
+                    <div class="diag-metric">
+                        <span>Sombras Empastadas</span>
+                        <strong id="diagShadVal">--%</strong>
+                    </div>
+                    <div class="diag-metric">
+                        <span>Índice Ruido Plano</span>
+                        <strong id="diagNoiseVal">--</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Auditoría EXIF -->
             <div class="audit-panel" id="auditPanel">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <strong style="color:#7dd3fc; font-size:0.78rem;">AUDITORÍA FORENSE DE METADATOS</strong>
-                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:#64748b;">Verificación Binaria</span>
+                    <strong style="color:#7dd3fc; font-size:0.78rem;">AUDITORÍA FORENSE DE METADATOS (ARCHIVO COMPLETO)</strong>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:#64748b;">Inicio + Cola Binaria</span>
                 </div>
                 <div class="audit-grid">
                     <div class="audit-col">
@@ -230,20 +267,20 @@
                         <ul class="audit-list" id="auditBeforeList"></ul>
                     </div>
                     <div class="audit-col">
-                        <div class="audit-col-title tag-clean">Archivo S26 Ultra</div>
+                        <div class="audit-col-title tag-clean">Salida Exportada</div>
                         <ul class="audit-list" id="auditAfterList"></ul>
                     </div>
                 </div>
             </div>
 
             <div class="viewfinder-frame" id="compareWrapper">
-                <img id="afterImg" alt="Resultado S26 Ultra">
+                <img id="afterImg" alt="Resultado ProVisual">
                 <div class="img-before-overlay" id="beforeOverlay">
                     <img id="beforeImg" alt="Original">
                 </div>
                 <div class="grid-overlay"></div>
-                <span class="vf-badge vf-before">ORIGINAL</span>
-                <span class="vf-badge vf-after" id="afterBadge">S26 ULTRA · 9:16</span>
+                <span class="vf-badge vf-before">ORIGINAL (A)</span>
+                <span class="vf-badge vf-after" id="afterBadge">PROVISUAL 2.2 (B)</span>
                 <div class="compare-slider-line" id="sliderLine">
                     <div class="compare-handle">⇄</div>
                 </div>
@@ -257,8 +294,10 @@
                     <button class="lens-pill-btn" data-lens="tele5">5x</button>
                 </div>
                 <div class="inspect-tools">
-                    <button class="inspect-btn" id="zoomToggleBtn">Lupa 2x</button>
-                    <button class="inspect-btn" id="holdOrigBtn">Ver Original</button>
+                    <button class="inspect-btn zoom-mode-btn active" data-zmode="fit">Ajustar</button>
+                    <button class="inspect-btn zoom-mode-btn" data-zmode="100">100% Real</button>
+                    <button class="inspect-btn zoom-mode-btn" data-zmode="250">Lupa 2.5x</button>
+                    <button class="inspect-btn" id="holdOrigBtn">Ver A</button>
                 </div>
             </div>
 
@@ -312,15 +351,57 @@
                 </div>
             </div>
 
+            <!-- Perfiles Personalizados, Proyectos e Historial -->
+            <button class="accordion-btn" id="profilesToggle">
+                <span style="display:flex; align-items:center; gap:8px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    Perfiles Personalizados, Proyectos e Historial
+                </span>
+                <span id="profilesArrow">▼</span>
+            </button>
+
+            <div class="accordion-panel" id="profilesPanel">
+                <div class="profile-save-row">
+                    <input type="text" id="customProfileName" class="studio-input" placeholder="Nombre del perfil (ej. Retrato Piel Natural)">
+                    <button class="mini-btn" id="saveProfileBtn" style="white-space:nowrap; border-color:#38bdf8; color:#7dd3fc;">Guardar Perfil</button>
+                </div>
+                <div id="savedProfilesList" class="saved-profiles-list"></div>
+
+                <div style="display:flex; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">
+                    <button class="mini-btn" id="exportProjectBtn2" style="flex:1; border-color:#10b981; color:#6ee7b7;">💾 Exportar Proyecto (.s26proj)</button>
+                    <label class="mini-btn" style="flex:1; text-align:center; cursor:pointer;">
+                        <span>📂 Cargar Proyecto</span>
+                        <input type="file" id="loadProjectInput2" accept=".s26proj,.json">
+                    </label>
+                </div>
+
+                <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">
+                    <div class="section-header-row">
+                        <span class="section-label">Historial de Versiones (Sesión)</span>
+                        <span class="section-hint" id="historyCountHint">0 estados</span>
+                    </div>
+                    <div id="historyList" class="history-list"></div>
+                </div>
+            </div>
+
+            <!-- Autenticidad EXIF, Fecha y Ubicación -->
             <button class="accordion-btn" id="metaToggle">
                 <span style="display:flex; align-items:center; gap:8px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    Fecha, Hora y Ubicación GPS (EXIF)
+                    Autenticidad EXIF, Fecha y Ubicación GPS
                 </span>
                 <span id="metaArrow">▼</span>
             </button>
 
             <div class="accordion-panel" id="metaPanel">
+                <div class="field-box" style="margin-bottom:10px;">
+                    <label for="exifPolicySelect">Política de Metadatos (Transparencia)</label>
+                    <select id="exifPolicySelect" class="studio-select">
+                        <option value="transparent">Modo Transparente (Conserva EXIF original + Etiqueta Perfil Óptico)</option>
+                        <option value="s26u">Perfil Cámara SM-S948B (Estructura EXIF Samsung + MakerNote)</option>
+                    </select>
+                </div>
+
                 <div class="meta-form-grid">
                     <div class="field-box">
                         <label for="exifDateTimeInput">Fecha y Hora de captura</label>
@@ -354,16 +435,14 @@
                             <input type="number" id="customAltInput" class="studio-input" placeholder="595" value="595">
                         </div>
                     </div>
-                    <div style="font-size:0.68rem; color:var(--text-muted); margin-top:6px;">
-                        Tip: Si pegas "lat, lon" completo en Latitud desde Google Maps, se separa solo.
-                    </div>
                 </div>
             </div>
 
+            <!-- Ajuste Manual Fino -->
             <button class="accordion-btn" id="manualToggle">
                 <span style="display:flex; align-items:center; gap:8px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-                    Ajuste manual fino (Solo si quieres modificar el Auto)
+                    Ajuste manual fino (Máscaras y Sensor)
                 </span>
                 <span id="toggleArrow">▼</span>
             </button>
@@ -371,7 +450,7 @@
             <div class="accordion-panel" id="manualControls">
                 <div class="control-group">
                     <div class="control-header">
-                        <span>Caída óptica de borde (Apertura f/1.7)</span>
+                        <span>Desenfoque óptico de fondo (Respeta piel y bordes)</span>
                         <span id="dofVal">16%</span>
                     </div>
                     <input type="range" id="dofSlider" min="0" max="50" value="16">
@@ -387,7 +466,7 @@
 
                 <div class="control-group">
                     <div class="control-header">
-                        <span>Poros estocásticos y micro-relieve de piel</span>
+                        <span>Poros estocásticos (Solo máscara de piel)</span>
                         <span id="skinVal">24%</span>
                     </div>
                     <input type="range" id="skinSlider" min="0" max="60" value="24">
@@ -421,7 +500,7 @@
             <div class="cta-stack">
                 <button class="btn-download" id="downloadBtn">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span id="downloadBtnText">Descargar Foto S26 Ultra (Auto)</span>
+                    <span id="downloadBtnText">Descargar Foto Procesada (Auto)</span>
                 </button>
                 <div class="secondary-cta-row">
                     <button class="btn-copy-clip" id="copyClipBtn">
@@ -442,12 +521,12 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- APARTADO 3: ESTUDIO ÓPTICO DE VIDEO PROVISUAL (AUTO + MÁX CALIDAD)    -->
+    <!-- APARTADO 3: ESTUDIO ÓPTICO DE VIDEO PROVISUAL (OPTIMIZADO CLIPS < 3M) -->
     <!-- ===================================================================== -->
     <div class="module-view" id="viewVideo">
         <div class="header">
-            <h1>ProVisual Video Studio</h1>
-            <p class="subtitle">Calibración óptica <strong style="color:#cbd5e1;">100% automática</strong>, textura orgánica ISOCELL, grano temporal CMOS y exportación en <strong style="color:#cbd5e1;">Máxima Calidad (60 FPS · 50 Mbps)</strong>.</p>
+            <h1>ProVisual Video Studio 2.2</h1>
+            <p class="subtitle">Optimizado para clips verticales <strong style="color:#cbd5e1;">< 3 minutos</strong> en <strong style="color:#cbd5e1;">UHD 4K (2160×3840)</strong> con pantalla activa automática, peso estimado en MB y sincronización limpia de audio.</p>
         </div>
 
         <label class="drop-zone" id="videoDropZone">
@@ -462,13 +541,13 @@
                 </div>
             </div>
             <div class="drop-title">Cargar video (MP4, MOV, WebM)</div>
-            <div class="drop-hint">Ajuste Óptico Automático · 60 FPS · 50 Mbps · Audio Original</div>
+            <div class="drop-hint">UHD 4K Real (2160×3840) · Perfil Clips < 3m (38 Mbps) · 60 FPS · Wake Lock</div>
 
             <div class="spec-chips">
-                <span class="spec-chip">CALIBRACIÓN AUTO IA</span>
-                <span class="spec-chip">60 FPS · 50 MBPS</span>
-                <span class="spec-chip">AUDIO PRESERVADO</span>
-                <span class="spec-chip">NOMBRE YYYYMMDD_HHMMSS</span>
+                <span class="spec-chip">UHD 4K REAL (3840P)</span>
+                <span class="spec-chip">PERFIL CLIPS < 3 MIN</span>
+                <span class="spec-chip">PANTALLA SIEMPRE ACTIVA</span>
+                <span class="spec-chip">AUDIO DIRECTO SIN LATENCIA</span>
             </div>
             <input type="file" id="videoInput" accept="video/*">
         </label>
@@ -478,7 +557,7 @@
                 <div class="telemetry-top">
                     <div class="status-badge">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-                        <span id="videoFileNameTag">20261203_215000.mp4</span>
+                        <span id="videoFileNameTag">20261205_170500.mp4</span>
                     </div>
                     <div class="top-mini-btns">
                         <button class="mini-action-btn" id="changeVideoBtn">Cambiar Video</button>
@@ -486,17 +565,17 @@
                 </div>
                 <div class="telemetry-bottom-row">
                     <div class="exif-grid">
-                        <span class="exif-chip highlight">Galaxy S26 Ultra · Auto Pro</span>
+                        <span class="exif-chip highlight" id="videoCodecChip">H.264 / MP4</span>
                         <span class="exif-chip" id="videoResChip">2160×3840</span>
                         <span class="exif-chip" id="videoDurChip">0.0s</span>
-                        <span class="exif-chip" id="videoFpsChip">60 FPS · 50 Mbps</span>
+                        <span class="exif-chip" id="videoFpsChip">60 FPS · 38.0 Mbps</span>
                     </div>
                 </div>
             </div>
 
             <div class="canvas-stage">
                 <canvas id="videoPreviewCanvas"></canvas>
-                <span class="vf-badge vf-after" id="videoPreviewBadge">AUTO PROVISUAL · MÁXIMA CALIDAD</span>
+                <span class="vf-badge vf-after" id="videoPreviewBadge">UHD 4K · 38.0 MBPS REAL</span>
             </div>
 
             <div class="toolbar-row">
@@ -509,21 +588,21 @@
 
             <div class="control-section">
                 <div class="section-header-row">
-                    <span class="section-label">Proporción de Salida (Auto UHD)</span>
-                    <span class="section-hint" id="videoResHint">Detección nativa automática</span>
+                    <span class="section-label">Resolución y Bitrate de Exportación Real</span>
+                    <span class="section-hint" id="videoResHint">Salida real 2160×3840 @ 38.0 Mbps</span>
                 </div>
                 <div class="selector-grid-4">
-                    <button class="pro-btn video-res-btn active" data-vres="auto">
-                        <span>Auto UHD</span>
-                        <small id="videoAutoResTag">9:16 / 16:9</small>
-                    </button>
-                    <button class="pro-btn video-res-btn" data-vres="uhd916">
-                        <span>9:16 4K</span>
+                    <button class="pro-btn video-res-btn active" data-vres="uhd916">
+                        <span>9:16 4K UHD</span>
                         <small>2160×3840</small>
                     </button>
                     <button class="pro-btn video-res-btn" data-vres="uhd169">
-                        <span>16:9 4K</span>
+                        <span>16:9 4K UHD</span>
                         <small>3840×2160</small>
+                    </button>
+                    <button class="pro-btn video-res-btn" data-vres="fhd916">
+                        <span>9:16 FHD</span>
+                        <small>1080×1920</small>
                     </button>
                     <button class="pro-btn video-res-btn" data-vres="original">
                         <span>Sin Recorte</span>
@@ -532,10 +611,35 @@
                 </div>
             </div>
 
+            <div class="control-section">
+                <div class="section-header-row">
+                    <span class="section-label">Tasa de Bits (Bitrate Real MediaRecorder)</span>
+                    <span class="section-hint" id="videoBitrateHint">38.0 Mbps Reales</span>
+                </div>
+                <div class="selector-grid-4">
+                    <button class="pro-btn video-bps-btn" data-bps="50000000">
+                        <span>50 Mbps</span>
+                        <small>Máximo 4K</small>
+                    </button>
+                    <button class="pro-btn video-bps-btn active" data-bps="38000000">
+                        <span>38 Mbps</span>
+                        <small>Clips < 3m</small>
+                    </button>
+                    <button class="pro-btn video-bps-btn" data-bps="24000000">
+                        <span>24 Mbps</span>
+                        <small>Estándar FHD</small>
+                    </button>
+                    <button class="pro-btn video-bps-btn" data-bps="16000000">
+                        <span>16 Mbps</span>
+                        <small>Ligero</small>
+                    </button>
+                </div>
+            </div>
+
             <button class="accordion-btn" id="videoManualToggle">
                 <span style="display:flex; align-items:center; gap:8px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-                    Calibración Manual (Opcional · Ya está en Auto)
+                    Calibración Óptica de Video
                 </span>
                 <span id="videoToggleArrow">▼</span>
             </button>
@@ -543,7 +647,7 @@
             <div class="accordion-panel" id="videoManualPanel">
                 <div class="control-grid-2">
                     <div class="slider-item">
-                        <label><span>Poros y relieve en piel</span><span id="vSkinVal">24%</span></label>
+                        <label><span>Relieve y tono en piel</span><span id="vSkinVal">24%</span></label>
                         <input type="range" id="vSkinSlider" min="0" max="60" value="24">
                     </div>
                     <div class="slider-item">
@@ -555,7 +659,7 @@
                         <input type="range" id="vTempSlider" min="-20" max="20" value="0">
                     </div>
                     <div class="slider-item">
-                        <label><span>Acutancia ISP + Viñeta</span><span id="vSharpVal">8%</span></label>
+                        <label><span>Acutancia ISP + Contraste</span><span id="vSharpVal">8%</span></label>
                         <input type="range" id="vSharpSlider" min="0" max="40" value="8">
                     </div>
                     <div class="slider-item">
@@ -568,14 +672,14 @@
                     </div>
                 </div>
                 <div class="toggle-row">
-                    <span>Micro-respiración óptica OIS (estabilizador humano)</span>
+                    <span>Micro-estabilización óptica OIS</span>
                     <input type="checkbox" id="vOisCheck" checked style="width:18px; height:18px; accent-color:#38bdf8;">
                 </div>
             </div>
 
             <div class="video-progress-wrap" id="videoProgressWrap">
                 <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:600; color:#7dd3fc;">
-                    <span id="videoProgressLabel">Renderizando en Máxima Calidad (60 FPS · 50 Mbps)...</span>
+                    <span id="videoProgressLabel">Renderizando en 60 FPS · 38.0 Mbps...</span>
                     <span id="videoProgressPct">0%</span>
                 </div>
                 <div class="progress-track">
@@ -586,7 +690,7 @@
             <div class="cta-stack">
                 <button class="btn-download" id="renderVideoBtn">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    <span id="renderVideoBtnText">Exportar Video S26 Ultra (Máxima Calidad)</span>
+                    <span id="renderVideoBtnText">Exportar Video UHD 4K (60 FPS · 38.0 Mbps)</span>
                 </button>
                 <button class="btn-share" id="shareVideoBtn" style="display:none; width:100%;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -598,7 +702,7 @@
 
     <div class="footer-bar">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span>100% Local · Restaurador + Estudio Foto EXIF SM-S948B + Estudio Video Auto UHD</span>
+        <span>100% Local · ProVisual Optical Studio 2.2 · RAW/DNG + Proyectos + Worker + Video UHD</span>
     </div>
 </div>
 
